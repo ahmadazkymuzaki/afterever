@@ -138,6 +138,12 @@ export async function checkForUpdates(): Promise<UpdateCheckResult> {
     await git(["fetch", "--quiet", REMOTE, branch], 60_000);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
+    if (/couldn't find remote ref/i.test(msg)) {
+      throw new SystemUpdateError(
+        `Branch "${branch}" belum ada di GitHub. Push kode ke ${REMOTE}/${branch} terlebih dahulu.`,
+        409
+      );
+    }
     throw new SystemUpdateError(
       `Gagal menghubungi GitHub (${REMOTE}/${branch}). Periksa koneksi internet dan akses repository server. ${msg.split("\n").slice(-2).join(" ")}`.trim(),
       502
