@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" fill="none">
+  <defs>
+    <linearGradient id="silk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAF6F0"/>
+      <stop offset="50%" stop-color="#F2EAE0"/>
+      <stop offset="100%" stop-color="#E7DACB"/>
+    </linearGradient>
+    <linearGradient id="goldRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5DC9B"/>
+      <stop offset="50%" stop-color="#C89D46"/>
+      <stop offset="100%" stop-color="#9A7228"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#silk)"/>
+  <!-- Draped Silk Ribbon Curves -->
+  <path d="M-50 610 C280 510 520 720 820 560 C1020 450 1150 540 1260 470" stroke="#DFCBB5" stroke-width="46" stroke-linecap="round" opacity="0.55"/>
+  <path d="M-40 620 C290 520 530 730 830 570 C1030 460 1160 550 1270 480" stroke="#FFFDF9" stroke-width="14" stroke-linecap="round" opacity="0.7"/>
+  <!-- Eucalyptus Branches -->
+  <path d="M210 210 Q380 310 470 430" stroke="#5C7C67" stroke-width="3.5" fill="none"/>
+  <ellipse cx="260" cy="245" rx="28" ry="13" transform="rotate(-22 260 245)" fill="#7C9A84"/>
+  <ellipse cx="325" cy="275" rx="30" ry="14" transform="rotate(18 325 275)" fill="#5C7C67"/>
+  <ellipse cx="385" cy="340" rx="28" ry="13" transform="rotate(-15 385 340)" fill="#89A690"/>
+  <ellipse cx="435" cy="390" rx="24" ry="11" transform="rotate(24 435 390)" fill="#6B8A74"/>
+  <!-- Two Interlocked Wedding Rings -->
+  <circle cx="555" cy="445" r="108" stroke="url(#goldRing)" stroke-width="22" opacity="0.95"/>
+  <circle cx="555" cy="445" r="97" stroke="#FFF8E3" stroke-width="2" opacity="0.6"/>
+  <circle cx="675" cy="465" r="100" stroke="url(#goldRing)" stroke-width="20" opacity="0.95"/>
+  <circle cx="675" cy="465" r="90" stroke="#FFF8E3" stroke-width="2" opacity="0.6"/>
+  <!-- Diamond accent on ring -->
+  <polygon points="675,342 691,360 675,378 659,360" fill="#FFFFFF" stroke="#D5B060" stroke-width="2"/>
+  <!-- Jasmine Blossoms -->
+  <g transform="translate(835, 315)">
+    <circle cx="0" cy="-22" r="16" fill="#FFFFFF"/>
+    <circle cx="21" cy="-6" r="16" fill="#FFFFFF"/>
+    <circle cx="13" cy="18" r="16" fill="#FFFFFF"/>
+    <circle cx="-13" cy="18" r="16" fill="#FFFFFF"/>
+    <circle cx="-21" cy="-6" r="16" fill="#FFFFFF"/>
+    <circle cx="0" cy="0" r="8" fill="#E8C97A"/>
+  </g>
+  <g transform="translate(390, 620) scale(0.8)">
+    <circle cx="0" cy="-22" r="16" fill="#FFFFFF"/>
+    <circle cx="21" cy="-6" r="16" fill="#FFFFFF"/>
+    <circle cx="13" cy="18" r="16" fill="#FFFFFF"/>
+    <circle cx="-13" cy="18" r="16" fill="#FFFFFF"/>
+    <circle cx="-21" cy="-6" r="16" fill="#FFFFFF"/>
+    <circle cx="0" cy="0" r="8" fill="#E8C97A"/>
+  </g>
+</svg>

@@ -1,0 +1,402 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-serif), ui-serif, Georgia, serif;
+
+  --color-ivory: #FAF8F5;
+  --color-cream: #F3EFEA;
+  --color-sand: #E8DFD3;
+  --color-sage: #5C7C67;
+  --color-sage-dark: #476251;
+  --color-sage-soft: #EBF1EC;
+  --color-ink: #1F2421;
+  --color-muted: #647068;
+  --color-warm-gold: #B08D57;
+  --color-rose-soft: #C97B7B;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FAF8F5;
+    color: #1F2421;
+  }
+
+  body {
+    background-color: #FAF8F5;
+    color: #1F2421;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.015em;
+  }
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D6CEC2;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B8AE9F;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}
+
+/* EverAfter Digital Invitation Motion & Utility System */
+.ea-safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.ea-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.ea-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.ea-perspective-1200 {
+  perspective: 1200px;
+}
+
+.ea-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@keyframes ea-float-petal {
+  0% {
+    transform: translateY(-6%) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(108%) translateX(24px) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ea-aurora {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(3%, -4%, 0) scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes ea-twinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes ea-eq-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.ea-animate-petal {
+  animation: ea-float-petal 9s linear infinite;
+}
+
+.ea-animate-aurora {
+  animation: ea-aurora 8s ease-in-out infinite;
+}
+
+.ea-animate-twinkle {
+  animation: ea-twinkle 3.2s ease-in-out infinite;
+}
+
+.ea-animate-eq {
+  transform-origin: bottom;
+  animation: ea-eq-bar 0.85s ease-in-out infinite;
+}
+
+/* Luxury Editorial Depth, Soft Shadows & Natural Atmosphere */
+.ea-shadow-ambient {
+  box-shadow:
+    0 2px 8px rgba(20, 25, 20, 0.035),
+    0 12px 32px rgba(20, 25, 20, 0.055);
+}
+
+.ea-shadow-float {
+  box-shadow:
+    0 4px 12px rgba(25, 30, 25, 0.04),
+    0 20px 50px rgba(25, 30, 25, 0.08);
+}
+
+.ea-shadow-photo {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.ea-shadow-inset {
+  box-shadow:
+    inset 0 1px 2px rgba(20, 25, 20, 0.04),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.ea-paper-grain {
+  background-image: radial-gradient(rgba(30, 36, 30, 0.032) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
+.ea-btn-editorial {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  box-shadow:
+    0 2px 6px rgba(20, 25, 20, 0.06),
+    0 10px 24px rgba(20, 25, 20, 0.08);
+}
+
+.ea-btn-editorial:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 10px rgba(20, 25, 20, 0.08),
+    0 16px 32px rgba(20, 25, 20, 0.11);
+}
+
+.ea-btn-editorial:active {
+  transform: translateY(0);
+}
+
+@keyframes ea-mist-drift {
+  0%, 100% {
+    transform: translate3d(-2%, 0, 0) scale(1);
+    opacity: 0.34;
+  }
+  50% {
+    transform: translate3d(2.5%, -1.5%, 0) scale(1.04);
+    opacity: 0.56;
+  }
+}
+
+@keyframes ea-cloud-slow {
+  0%, 100% {
+    transform: translate3d(-4%, 0, 0);
+  }
+  50% {
+    transform: translate3d(4%, 0.8%, 0);
+  }
+}
+
+@keyframes ea-cloud-mid {
+  0%, 100% {
+    transform: translate3d(3%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-3%, -0.8%, 0);
+  }
+}
+
+@keyframes ea-sunrise-glow {
+  0% {
+    opacity: 0.25;
+    transform: translateY(10px) scale(0.96);
+  }
+  100% {
+    opacity: 0.82;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ea-gentle-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+.ea-animate-mist {
+  animation: ea-mist-drift 16s ease-in-out infinite;
+}
+
+.ea-animate-cloud-slow {
+  animation: ea-cloud-slow 24s ease-in-out infinite;
+}
+
+.ea-animate-cloud-mid {
+  animation: ea-cloud-mid 18s ease-in-out infinite;
+}
+
+.ea-animate-sunrise {
+  animation: ea-sunrise-glow 1.6s ease-out forwards;
+}
+
+.ea-animate-float {
+  animation: ea-gentle-float 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ea-animate-petal,
+  .ea-animate-aurora,
+  .ea-animate-twinkle,
+  .ea-animate-eq,
+  .ea-animate-mist,
+  .ea-animate-cloud-slow,
+  .ea-animate-cloud-mid,
+  .ea-animate-sunrise,
+  .ea-animate-float {
+    animation: none !important;
+  }
+  .ea-btn-editorial,
+  .ea-btn-editorial:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ==========================================================
+   EverAfter — Editorial paper & motion utilities
+   (shared by the Atelier Folio theme and the classic templates)
+   ========================================================== */
+
+/* Fine cotton-paper grain. Applied as a fixed, non-interactive overlay. */
+.ea-grain-overlay {
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 0 0.08 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.045;
+}
+
+.ea-grain-overlay--dark {
+  opacity: 0.06;
+  mix-blend-mode: screen;
+}
+
+/* Vinyl music widget */
+@keyframes ea-vinyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ea-vinyl {
+  animation: ea-vinyl-spin 6s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.ea-vinyl[data-playing="true"] {
+  animation-play-state: running;
+}
+
+.ea-vinyl-grooves {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 30%, rgba(255, 255, 255, 0.06) 30.5% 31%, transparent 31.5% 40%, rgba(255, 255, 255, 0.05) 40.5% 41%, transparent 41.5% 52%, rgba(255, 255, 255, 0.06) 52.5% 53%, transparent 53.5% 64%, rgba(255, 255, 255, 0.05) 64.5% 65%, transparent 65.5%),
+    conic-gradient(from 30deg, #161514 0deg, #2a2826 40deg, #161514 90deg, #24221f 200deg, #161514 260deg, #2b2927 320deg, #161514 360deg);
+}
+
+/* Editorial drop cap */
+.ea-dropcap::first-letter {
+  float: left;
+  font-family: var(--ea-heading-font, var(--font-serif)), serif;
+  font-size: 4.1em;
+  line-height: 0.82;
+  padding: 0.06em 0.12em 0 0;
+  font-weight: 400;
+}
+
+/* Hairline vertical text for magazine margins */
+.ea-vertical-text {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* Hide native scrollbars on horizontal editorial strips */
+.ea-no-scrollbar {
+  scrollbar-width: none;
+}
+.ea-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ea-vinyl {
+    animation: none !important;
+  }
+}
+
+/* Cotton-paper texture baked into the background layer (scrolls with content, works in framed previews). */
+.ea-paper-texture {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 0 0.08 0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* ==========================================================
+   Pampas Blush theme helpers
+   ========================================================== */
+@keyframes ea-sway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
+  }
+}
+
+.ea-sway {
+  transform-origin: 0 0;
+  animation: ea-sway 7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+}
+
+/* Soft blush watercolour washes over cream paper */
+.ea-blush-wash {
+  background-image:
+    radial-gradient(38% 26% at 70% 34%, rgba(233, 196, 182, 0.55), transparent 70%),
+    radial-gradient(30% 22% at 24% 62%, rgba(240, 210, 196, 0.5), transparent 72%),
+    radial-gradient(26% 18% at 78% 82%, rgba(226, 190, 176, 0.38), transparent 70%),
+    radial-gradient(45% 30% at 40% 12%, rgba(245, 226, 214, 0.5), transparent 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ea-sway {
+    animation: none !important;
+  }
+}

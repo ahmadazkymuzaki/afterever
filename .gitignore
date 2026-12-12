@@ -1,0 +1,32 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+
+# Environment & Local Database
+.env
+.env*.local
+/prisma/*.db
+/prisma/*.db-wal
+/prisma/*.db-shm
+/prisma/*.db-journal
+/storage/
+
+# Logs & Debug
+npm-debug.log*
+yarn-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+
+# Local-only files (not part of the app)
+/public.zip
+/Viding Studio - Viding/
+/10
+*.tsbuildinfo
+/.claude/

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6EADF"/>
+      <stop offset="52%" stop-color="#EAD8C4"/>
+      <stop offset="100%" stop-color="#C8AF94"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#FFF9EE" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#F1D5AE" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#D4AF7A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="archFrame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C7A36B"/>
+      <stop offset="50%" stop-color="#9A7642"/>
+      <stop offset="100%" stop-color="#D6B987"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1500" fill="url(#sky)"/>
+  <rect width="1200" height="1500" fill="url(#sun)"/>
+  <!-- Soft Botanical Mountains / Backdrop -->
+  <path d="M0 1050 Q300 940 600 1010 T1200 980 L1200 1500 L0 1500 Z" fill="#B59B82" opacity="0.28"/>
+  <path d="M0 1160 Q360 1080 720 1150 T1200 1120 L1200 1500 L0 1500 Z" fill="#8C7660" opacity="0.22"/>
+  <!-- Architectural Archway -->
+  <path d="M180 1440 L180 560 C180 260 400 130 600 130 C800 130 1020 260 1020 560 L1020 1440" stroke="url(#archFrame)" stroke-width="4" opacity="0.7"/>
+  <path d="M210 1440 L210 565 C210 295 415 165 600 165 C785 165 990 295 990 565 L990 1440" stroke="url(#archFrame)" stroke-width="1.5" opacity="0.45"/>
+  <!-- Minimalist Editorial Silhouette of Couple -->
+  <g transform="translate(0, 35)">
+    <!-- Groom Silhouette -->
+    <circle cx="515" cy="540" r="56" fill="#3B312B"/>
+    <path d="M405 1120 L422 710 C426 645 466 612 515 612 C564 612 604 645 612 710 L626 1120 Z" fill="#322923"/>
+    <path d="M498 616 L515 705 L532 616 Z" fill="#F5EFE6"/>
+    <!-- Bride Silhouette -->
+    <circle cx="672" cy="575" r="50" fill="#4B3B33"/>
+    <path d="M672 522 C730 510 785 570 795 660 C755 620 715 588 672 565 Z" fill="#FAF6EE" opacity="0.75"/>
+    <path d="M556 1260 L608 725 C614 662 642 638 672 638 C706 638 732 666 742 728 L820 1260 Z" fill="#FBF7F0"/>
+    <path d="M622 760 Q672 790 726 760" stroke="#D9C8B2" stroke-width="2" fill="none"/>
+    <!-- Bouquet -->
+    <circle cx="595" cy="830" r="44" fill="#E8ECE6"/>
+    <circle cx="578" cy="818" r="16" fill="#FAF6F0"/>
+    <circle cx="610" cy="825" r="15" fill="#F2D9DC"/>
+    <circle cx="592" cy="848" r="14" fill="#DCE4D9"/>
+  </g>
+  <!-- Draping Eucalyptus & Jasmine -->
+  <g opacity="0.75">
+    <path d="M180 420 Q280 340 380 380" stroke="#6E8268" stroke-width="3" fill="none"/>
+    <ellipse cx="235" cy="378" rx="18" ry="8" transform="rotate(-25 235 378)" fill="#7E9477"/>
+    <ellipse cx="295" cy="355" rx="20" ry="8" transform="rotate(-10 295 355)" fill="#6C8166"/>
+    <ellipse cx="348" cy="370" rx="17" ry="8" transform="rotate(15 348 370)" fill="#8FA388"/>
+    <circle cx="265" cy="372" r="10" fill="#FFFDF9"/>
+    <path d="M1020 420 Q920 340 820 380" stroke="#6E8268" stroke-width="3" fill="none"/>
+    <ellipse cx="965" cy="378" rx="18" ry="8" transform="rotate(25 965 378)" fill="#7E9477"/>
+    <ellipse cx="905" cy="355" rx="20" ry="8" transform="rotate(10 905 355)" fill="#6C8166"/>
+    <ellipse cx="852" cy="370" rx="17" ry="8" transform="rotate(-15 852 370)" fill="#8FA388"/>
+    <circle cx="935" cy="372" r="10" fill="#FFFDF9"/>
+  </g>
+  <!-- Subtle Sparkles -->
+  <circle cx="340" cy="280" r="3" fill="#FFFDF8" opacity="0.8"/>
+  <circle cx="860" cy="240" r="3.5" fill="#FFFDF8" opacity="0.85"/>
+  <circle cx="600" cy="195" r="4" fill="#FFFDF8" opacity="0.9"/>
+</svg>

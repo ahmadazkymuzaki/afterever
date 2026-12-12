@@ -1,0 +1,1568 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// 1. AUTHENTICATION & USER PROFILES
+// ============================================================================
+
+model User {
+  id              String    @id @default(uuid())
+  email           String    @unique
+  passwordHash    String    @map("password_hash")
+  name            String
+  status          String    @default("ACTIVE") // ACTIVE | SUSPENDED
+  suspendedAt     DateTime? @map("suspended_at")
+  suspendedReason String?   @map("suspended_reason")
+  emailVerifiedAt DateTime? @map("email_verified_at")
+  phoneVerifiedAt DateTime? @map("phone_verified_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  profile              UserProfile?
+  platformAdmin        PlatformAdmin?
+  sessions             AccountSession[]
+  authTokens           AuthToken[]
+  workspaceMemberships WorkspaceMember[]
+  sentInvitations      WorkspaceInvitation[] @relation("InvitedByUser")
+  assignedTasks        Task[]                @relation("AssignedTasks")
+  taskComments         TaskComment[]
+  savingsContributions SavingsContribution[]
+  notes                Note[]
+  notifications        Notification[]
+  activityLogs         ActivityLog[]
+  uploadedFiles        StoredFile[]
+  payments             Payment[]
+  couponRedemptions    CouponRedemption[]
+  platformAuditLogs    PlatformAuditLog[]
+  otpChallenges        OtpChallenge[]
+
+  @@index([status])
+  @@map("users")
+}
+
+model UserProfile {
+  id        String   @id @default(uuid())
+  userId    String   @unique @map("user_id")
+  phone     String?
+  avatarUrl String?  @map("avatar_url")
+  bio       String?
+  timezone  String   @default("Asia/Jakarta")
+  locale    String   @default("id-ID")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model AccountSession {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  tokenHash String   @unique @map("token_hash")
+  userAgent String?  @map("user_agent")
+  ipAddress String?  @map("ip_address")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("account_sessions")
+}
+
+model AuthToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  type      String // EMAIL_VERIFY | PASSWORD_RESET
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("auth_tokens")
+}
+
+// ============================================================================
+// 2. WORKSPACE & COUPLE COLLABORATION
+// ============================================================================
+
+model WeddingWorkspace {
+  id          String    @id @default(uuid())
+  name        String
+  slug        String    @unique
+  status      String    @default("ACTIVE") // ACTIVE | SUSPENDED
+  suspendedAt DateTime? @map("suspended_at")
+  currency    String    @default("IDR")
+  timezone    String    @default("Asia/Jakarta")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  members             WorkspaceMember[]
+  invitations         WorkspaceInvitation[]
+  subscriptions       Subscription[]
+  payments            Payment[]
+  invoices            Invoice[]
+  couponRedemptions   CouponRedemption[]
+  weddingProfile      WeddingProfile?
+  weddingEvents       WeddingEvent[]
+  taskCategories      TaskCategory[]
+  tasks               Task[]
+  budget              Budget?
+  budgetCategories    BudgetCategory[]
+  transactions        Transaction[]
+  savingsGoal         SavingsGoal?
+  savingsContributions SavingsContribution[]
+  dowry               Dowry?
+  dowryItems          DowryItem[]
+  hantaran            Hantaran?
+  hantaranCategories  HantaranCategory[]
+  hantaranItems       HantaranItem[]
+  vendors             Vendor[]
+  vendorPayments      VendorPayment[]
+  vendorContracts     VendorContract[]
+  guestGroups         GuestGroup[]
+  guests              Guest[]
+  guestInvitations    GuestInvitation[]
+  rsvpResponses       RsvpResponse[]
+  digitalInvitation   Invitation?
+  messageTemplates    InvitationMessageTemplate[]
+  invitationTokens    InvitationToken[]
+  distributionLogs    InvitationDistributionLog[]
+  whatsappQueue       WhatsappMessageQueue[]
+  seatingTables       SeatingTable[]
+  seatingAssignments  SeatingAssignment[]
+  weddingDocuments    WeddingDocument[]
+  outfitItems         OutfitItem[]
+  outfitSchedules     OutfitSchedule[]
+  weddingRings        WeddingRing[]
+  moodboardItems      MoodboardItem[]
+  rundownItems        RundownItem[]
+  galleryAlbums       GalleryAlbum[]
+  galleryPhotos       GalleryPhoto[]
+  notes               Note[]
+  notifications       Notification[]
+  activityLogs        ActivityLog[]
+  storedFiles         StoredFile[]
+
+  @@map("wedding_workspaces")
+}
+
+model WorkspaceMember {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  userId      String   @map("user_id")
+  role        String   @default("OWNER") // OWNER | PARTNER
+  joinedAt    DateTime @default(now()) @map("joined_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@map("workspace_members")
+}
+
+model WorkspaceInvitation {
+  id          String    @id @default(uuid())
+  workspaceId String    @map("workspace_id")
+  email       String
+  role        String    @default("PARTNER")
+  token       String    @unique
+  status      String    @default("PENDING") // PENDING | ACCEPTED | REVOKED | EXPIRED
+  invitedById String    @map("invited_by_id")
+  expiresAt   DateTime  @map("expires_at")
+  acceptedAt  DateTime? @map("accepted_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitedBy User             @relation("InvitedByUser", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status])
+  @@index([email])
+  @@map("workspace_invitations")
+}
+
+// ============================================================================
+// 3. WEDDING PROFILE & CALENDAR EVENTS
+// ============================================================================
+
+model WeddingProfile {
+  id                String    @id @default(uuid())
+  workspaceId       String    @unique @map("workspace_id")
+  partner1Name      String    @map("partner_1_name")
+  partner2Name      String    @map("partner_2_name")
+  partner1Phone     String?   @map("partner_1_phone")
+  partner2Phone     String?   @map("partner_2_phone")
+  partner1PhotoUrl  String?   @map("partner_1_photo_url")
+  partner2PhotoUrl  String?   @map("partner_2_photo_url")
+  weddingDate       DateTime? @map("wedding_date")
+  akadDate          DateTime? @map("akad_date")
+  receptionDate     DateTime? @map("reception_date")
+  venueName         String?   @map("venue_name")
+  venueAddress      String?   @map("venue_address")
+  city              String?
+  concept           String?
+  theme             String?
+  customs           String?
+  registrationType  String    @default("KUA") @map("registration_type") // KUA | DUKCAPIL | OTHER
+  estimatedGuests   Int       @default(200) @map("estimated_guests")
+  thankYouTemplate  String?   @map("thank_you_template")
+  isArchived        Boolean   @default(false) @map("is_archived")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("wedding_profiles")
+}
+
+model WeddingEvent {
+  id          String    @id @default(uuid())
+  workspaceId String    @map("workspace_id")
+  title       String
+  description String?
+  eventType   String    @default("CUSTOM") @map("event_type") // MILESTONE | TASK_DEADLINE | VENDOR_MEETING | PAYMENT_DEADLINE | FAMILY_MEETING | FITTING | REHEARSAL | CUSTOM
+  startAt     DateTime  @map("start_at")
+  endAt       DateTime? @map("end_at")
+  allDay      Boolean   @default(false) @map("all_day")
+  location    String?
+  assignedTo  String?   @map("assigned_to") // PARTNER_1 | PARTNER_2 | BOTH
+  status      String    @default("SCHEDULED") // SCHEDULED | COMPLETED | CANCELLED
+  notes       String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, startAt])
+  @@map("wedding_events")
+}
+
+// ============================================================================
+// 4. CHECKLIST & TASKS
+// ============================================================================
+
+model TaskCategory {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  name        String
+  slug        String
+  sortOrder   Int      @default(0) @map("sort_order")
+  isDefault   Boolean  @default(false) @map("is_default")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  tasks     Task[]
+
+  @@unique([workspaceId, slug])
+  @@index([workspaceId, sortOrder])
+  @@map("task_categories")
+}
+
+model Task {
+  id             String    @id @default(uuid())
+  workspaceId    String    @map("workspace_id")
+  categoryId     String?   @map("category_id")
+  title          String
+  description    String?
+  priority       String    @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
+  status         String    @default("TODO") // TODO | IN_PROGRESS | DONE
+  dueDate        DateTime? @map("due_date")
+  assignedToId   String?   @map("assigned_to_id")
+  assignedLabel  String?   @map("assigned_label") // PARTNER_1 | PARTNER_2 | BOTH
+  notes          String?
+  isTemplate     Boolean   @default(false) @map("is_template")
+  completedAt    DateTime? @map("completed_at")
+  sortOrder      Int       @default(0) @map("sort_order")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  workspace  WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  category   TaskCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  assignedTo User?            @relation("AssignedTasks", fields: [assignedToId], references: [id], onDelete: SetNull)
+  comments   TaskComment[]
+
+  @@index([workspaceId, status])
+  @@index([workspaceId, dueDate])
+  @@index([categoryId])
+  @@map("tasks")
+}
+
+model TaskComment {
+  id        String   @id @default(uuid())
+  taskId    String   @map("task_id")
+  userId    String   @map("user_id")
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@map("task_comments")
+}
+
+// ============================================================================
+// 5. FINANCE: BUDGET, TRANSACTIONS & SAVINGS (Integer IDR)
+// ============================================================================
+
+model Budget {
+  id          String   @id @default(uuid())
+  workspaceId String   @unique @map("workspace_id")
+  totalBudget Int      @default(0) @map("total_budget")
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("budgets")
+}
+
+model BudgetCategory {
+  id            String   @id @default(uuid())
+  workspaceId   String   @map("workspace_id")
+  name          String
+  slug          String
+  plannedAmount Int      @default(0) @map("planned_amount")
+  sortOrder     Int      @default(0) @map("sort_order")
+  isDefault     Boolean  @default(false) @map("is_default")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  workspace    WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([workspaceId, slug])
+  @@index([workspaceId, sortOrder])
+  @@map("budget_categories")
+}
+
+model Transaction {
+  id               String    @id @default(uuid())
+  workspaceId      String    @map("workspace_id")
+  budgetCategoryId String?   @map("budget_category_id")
+  type             String    @default("EXPENSE") // INCOME | EXPENSE
+  paymentType      String    @default("FULL") @map("payment_type") // DP | INSTALLMENT | FULL | REFUND
+  paymentStatus    String    @default("PAID") @map("payment_status") // PAID | PENDING | OVERDUE
+  title            String
+  amount           Int // Integer IDR
+  transactionDate  DateTime  @default(now()) @map("transaction_date")
+  dueDate          DateTime? @map("due_date")
+  vendorId         String?   @map("vendor_id")
+  sourceModule     String?   @map("source_module") // MANUAL | MAHAR | SESERAHAN | VENDOR | RING | OUTFIT
+  sourceItemId     String?   @map("source_item_id")
+  notes            String?
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  workspace      WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  budgetCategory BudgetCategory?  @relation(fields: [budgetCategoryId], references: [id], onDelete: SetNull)
+  vendor         Vendor?          @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, sourceModule, sourceItemId])
+  @@index([workspaceId, type, transactionDate])
+  @@index([budgetCategoryId])
+  @@map("transactions")
+}
+
+model SavingsGoal {
+  id            String   @id @default(uuid())
+  workspaceId   String   @unique @map("workspace_id")
+  targetAmount  Int      @default(0) @map("target_amount")
+  currentAmount Int      @default(0) @map("current_amount")
+  monthlyTarget Int      @default(0) @map("monthly_target")
+  weeklyTarget  Int      @default(0) @map("weekly_target")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  workspace     WeddingWorkspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  contributions SavingsContribution[]
+
+  @@map("savings_goals")
+}
+
+model SavingsContribution {
+  id            String   @id @default(uuid())
+  workspaceId   String   @map("workspace_id")
+  savingsGoalId String   @map("savings_goal_id")
+  userId        String?  @map("user_id")
+  contributor   String // Partner name or label
+  amount        Int // Integer IDR
+  contributedAt DateTime @default(now()) @map("contributed_at")
+  notes         String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  workspace   WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  savingsGoal SavingsGoal      @relation(fields: [savingsGoalId], references: [id], onDelete: Cascade)
+  user        User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, contributedAt])
+  @@map("savings_contributions")
+}
+
+// ============================================================================
+// 6. MAHAR / MAS KAWIN
+// ============================================================================
+
+model Dowry {
+  id          String   @id @default(uuid())
+  workspaceId String   @unique @map("workspace_id")
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  items     DowryItem[]
+
+  @@map("dowries")
+}
+
+model DowryItem {
+  id                String    @id @default(uuid())
+  workspaceId       String    @map("workspace_id")
+  dowryId           String    @map("dowry_id")
+  name              String
+  category          String    @default("CUSTOM") // CASH | GOLD | JEWELRY | RELIGIOUS | PRAYER | CUSTOM
+  description       String?
+  cashAmount        Int?      @map("cash_amount")
+  goldWeightGrams   Float?    @map("gold_weight_grams")
+  estimatedPrice    Int       @default(0) @map("estimated_price")
+  actualPrice       Int       @default(0) @map("actual_price")
+  purchaseDate      DateTime? @map("purchase_date")
+  purchaseStatus    String    @default("PLANNED") @map("purchase_status") // PLANNED | PURCHASED
+  preparationStatus String    @default("NOT_STARTED") @map("preparation_status") // NOT_STARTED | IN_PROGRESS | READY
+  photoUrl          String?   @map("photo_url")
+  syncToBudget      Boolean   @default(false) @map("sync_to_budget")
+  notes             String?
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  dowry     Dowry            @relation(fields: [dowryId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, purchaseStatus])
+  @@map("dowry_items")
+}
+
+// ============================================================================
+// 7. SESERAHAN / HANTARAN
+// ============================================================================
+
+model Hantaran {
+  id          String   @id @default(uuid())
+  workspaceId String   @unique @map("workspace_id")
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  workspace  WeddingWorkspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  categories HantaranCategory[]
+  items      HantaranItem[]
+
+  @@map("hantaran")
+}
+
+model HantaranCategory {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  hantaranId  String   @map("hantaran_id")
+  name        String
+  slug        String
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  hantaran  Hantaran         @relation(fields: [hantaranId], references: [id], onDelete: Cascade)
+  items     HantaranItem[]
+
+  @@unique([workspaceId, slug])
+  @@map("hantaran_categories")
+}
+
+model HantaranItem {
+  id              String   @id @default(uuid())
+  workspaceId     String   @map("workspace_id")
+  hantaranId      String   @map("hantaran_id")
+  categoryId      String?  @map("category_id")
+  name            String
+  quantity        Int      @default(1)
+  unit            String   @default("pcs")
+  estimatedPrice  Int      @default(0) @map("estimated_price")
+  actualPrice     Int      @default(0) @map("actual_price")
+  photoUrl        String?  @map("photo_url")
+  purchaseStatus  String   @default("PLANNED") @map("purchase_status") // PLANNED | PURCHASED
+  packagingStatus String   @default("UNPACKAGED") @map("packaging_status") // UNPACKAGED | IN_PACKAGING | PACKAGED
+  syncToBudget    Boolean  @default(false) @map("sync_to_budget")
+  notes           String?
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  hantaran  Hantaran          @relation(fields: [hantaranId], references: [id], onDelete: Cascade)
+  category  HantaranCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, purchaseStatus])
+  @@map("hantaran_items")
+}
+
+// ============================================================================
+// 8. VENDORS
+// ============================================================================
+
+model Vendor {
+  id                 String    @id @default(uuid())
+  workspaceId        String    @map("workspace_id")
+  name               String
+  category           String // VENUE | CATERING | DECORATION | WO | PHOTOGRAPHY | VIDEOGRAPHY | MUA | ATTIRE | ENTERTAINMENT | MC | SOUVENIR | INVITATION | TRANSPORTATION | OTHER
+  contactPerson      String?   @map("contact_person")
+  phone              String?
+  whatsapp           String?
+  address            String?
+  website            String?
+  packageDescription String?   @map("package_description")
+  estimatedPrice     Int       @default(0) @map("estimated_price")
+  negotiatedPrice    Int       @default(0) @map("negotiated_price")
+  bookingDate        DateTime? @map("booking_date")
+  bookingStatus      String    @default("RESEARCHING") @map("booking_status") // RESEARCHING | CONTACTED | SHORTLISTED | BOOKED | COMPLETED | CANCELLED
+  notes              String?
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  workspace    WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  payments     VendorPayment[]
+  contracts    VendorContract[]
+  transactions Transaction[]
+
+  @@index([workspaceId, category])
+  @@index([workspaceId, bookingStatus])
+  @@map("vendors")
+}
+
+model VendorPayment {
+  id            String    @id @default(uuid())
+  workspaceId   String    @map("workspace_id")
+  vendorId      String    @map("vendor_id")
+  title         String
+  paymentType   String    @default("DP") @map("payment_type") // DP | INSTALLMENT | FINAL
+  amount        Int
+  dueDate       DateTime? @map("due_date")
+  paidAt        DateTime? @map("paid_at")
+  status        String    @default("PENDING") // PENDING | PAID | OVERDUE
+  syncToBudget  Boolean   @default(true) @map("sync_to_budget")
+  notes         String?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  vendor    Vendor           @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status])
+  @@index([vendorId])
+  @@map("vendor_payments")
+}
+
+model VendorContract {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  vendorId    String   @map("vendor_id")
+  title       String
+  fileId      String?  @map("file_id")
+  fileUrl     String   @map("file_url")
+  notes       String?
+  uploadedAt  DateTime @default(now()) @map("uploaded_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  vendor    Vendor           @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId])
+  @@map("vendor_contracts")
+}
+
+// ============================================================================
+// 9. GUESTS, INVITATIONS & RSVP
+// ============================================================================
+
+model GuestGroup {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  name        String
+  side        String   @default("SHARED") // PARTNER_1 | PARTNER_2 | SHARED
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  guests    Guest[]
+
+  @@unique([workspaceId, name])
+  @@map("guest_groups")
+}
+
+model Guest {
+  id                  String    @id @default(uuid())
+  workspaceId         String    @map("workspace_id")
+  groupId             String?   @map("group_id")
+  name                String
+  category            String    @default("FRIEND") // FAMILY | FRIEND | COLLEAGUE | VIP | NEIGHBOR | OTHER
+  phone               String?
+  whatsapp            String?
+  email               String?
+  invitedCount        Int       @default(1) @map("invited_count")
+  invitationStatus    String    @default("NOT_SENT") @map("invitation_status") // NOT_SENT | PREPARED | SHARED | OPENED
+  rsvpStatus          String    @default("PENDING") @map("rsvp_status") // PENDING | ATTENDING | NOT_ATTENDING | MAYBE
+  attendingCount      Int       @default(0) @map("attending_count")
+  checkedIn           Boolean   @default(false) @map("checked_in")
+  checkedInAt         DateTime? @map("checked_in_at")
+  dietaryRequirements String?   @map("dietary_requirements")
+  notes               String?
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  workspace          WeddingWorkspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  group              GuestGroup?                 @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  guestInvitation    GuestInvitation?
+  rsvpResponses      RsvpResponse[]
+  invitationTokens   InvitationToken[]
+  distributionLogs   InvitationDistributionLog[]
+  whatsappQueue      WhatsappMessageQueue[]
+  seatingAssignments SeatingAssignment[]
+
+  @@index([workspaceId, rsvpStatus])
+  @@index([workspaceId, category])
+  @@map("guests")
+}
+
+model GuestInvitation {
+  id          String    @id @default(uuid())
+  workspaceId String    @map("workspace_id")
+  guestId     String    @unique @map("guest_id")
+  token       String    @unique
+  qrPayload   String    @unique @map("qr_payload")
+  openedAt    DateTime? @map("opened_at")
+  openCount   Int       @default(0) @map("open_count")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  guest     Guest            @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("guest_invitations")
+}
+
+model RsvpResponse {
+  id             String   @id @default(uuid())
+  workspaceId    String   @map("workspace_id")
+  invitationId   String?  @map("invitation_id")
+  guestId        String?  @map("guest_id")
+  guestName      String   @map("guest_name")
+  phone          String?
+  status         String // ATTENDING | NOT_ATTENDING | MAYBE
+  attendingCount Int      @default(1) @map("attending_count")
+  message        String? // Ucapan / Guest book message
+  submittedAt    DateTime @default(now()) @map("submitted_at")
+
+  workspace  WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitation Invitation?      @relation(fields: [invitationId], references: [id], onDelete: SetNull)
+  guest      Guest?           @relation(fields: [guestId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, submittedAt])
+  @@index([invitationId])
+  @@map("rsvp_responses")
+}
+
+// ============================================================================
+// 10. DIGITAL INVITATION BUILDER
+// ============================================================================
+
+model InvitationTemplate {
+  id             String   @id @default(uuid())
+  code           String   @unique
+  name           String
+  description    String
+  previewColor   String   @map("preview_color")
+  accentColor    String   @map("accent_color")
+  fontHeading    String   @map("font_heading")
+  fontBody       String   @map("font_body")
+  isPremium      Boolean  @default(false) @map("is_premium")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  invitations Invitation[]
+
+  @@map("invitation_templates")
+}
+
+model Invitation {
+  id               String    @id @default(uuid())
+  workspaceId      String    @unique @map("workspace_id")
+  templateId       String    @map("template_id")
+  slug             String    @unique
+  isPublished      Boolean   @default(false) @map("is_published")
+  publishedAt      DateTime? @map("published_at")
+  headline         String?
+  partner1FullName String    @map("partner_1_full_name")
+  partner1Parents  String?   @map("partner_1_parents")
+  partner1PhotoUrl String?   @map("partner_1_photo_url")
+  partner2FullName String    @map("partner_2_full_name")
+  partner2Parents  String?   @map("partner_2_parents")
+  partner2PhotoUrl String?   @map("partner_2_photo_url")
+  coverImageUrl    String?   @map("cover_image_url")
+  akadTitle        String    @default("Akad Nikah") @map("akad_title")
+  akadDate         DateTime? @map("akad_date")
+  akadTime         String?   @map("akad_time")
+  akadVenue        String?   @map("akad_venue")
+  akadAddress      String?   @map("akad_address")
+  receptionTitle   String    @default("Resepsi Pernikahan") @map("reception_title")
+  receptionDate    DateTime? @map("reception_date")
+  receptionTime    String?   @map("reception_time")
+  receptionVenue   String?   @map("reception_venue")
+  receptionAddress String?   @map("reception_address")
+  googleMapsUrl    String?   @map("google_maps_url")
+  loveStory        String?   @map("love_story")
+  musicUrl         String?   @map("music_url")
+  musicTitle       String?   @map("music_title")
+  bankName         String?   @map("bank_name")
+  bankAccountNo    String?   @map("bank_account_no")
+  bankAccountName  String?   @map("bank_account_name")
+  qrisImageUrl     String?   @map("qris_image_url")
+  closingMessage   String?   @map("closing_message")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  workspace     WeddingWorkspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  template      InvitationTemplate   @relation(fields: [templateId], references: [id])
+  sections      InvitationSection[]
+  media         InvitationMedia[]
+  settings      InvitationSettings?
+  rsvpResponses RsvpResponse[]
+
+  @@map("invitations")
+}
+
+model InvitationSection {
+  id           String  @id @default(uuid())
+  invitationId String  @map("invitation_id")
+  sectionKey   String  @map("section_key") // HERO | COUPLE | COUNTDOWN | EVENTS | LOVE_STORY | GALLERY | GIFT | RSVP | GUESTBOOK
+  title        String
+  content      String?
+  isVisible    Boolean @default(true) @map("is_visible")
+  sortOrder    Int     @default(0) @map("sort_order")
+
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+
+  @@unique([invitationId, sectionKey])
+  @@map("invitation_sections")
+}
+
+model InvitationMedia {
+  id           String   @id @default(uuid())
+  invitationId String   @map("invitation_id")
+  mediaType    String   @default("GALLERY") @map("media_type") // PREWEDDING | GALLERY
+  url          String
+  caption      String?
+  sortOrder    Int      @default(0) @map("sort_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+
+  @@index([invitationId])
+  @@map("invitation_media")
+}
+
+model InvitationSettings {
+  id               String  @id @default(uuid())
+  invitationId     String  @unique @map("invitation_id")
+  primaryColor     String  @default("#5C7C67") @map("primary_color")
+  backgroundColor  String  @default("#FAF8F5") @map("background_color")
+  fontHeading      String  @default("Cormorant Garamond") @map("font_heading")
+  fontBody         String  @default("Plus Jakarta Sans") @map("font_body")
+  showCountdown    Boolean @default(true) @map("show_countdown")
+  showGallery      Boolean @default(true) @map("show_gallery")
+  showLoveStory    Boolean @default(true) @map("show_love_story")
+  showDigitalGift  Boolean @default(true) @map("show_digital_gift")
+  showRsvp         Boolean @default(true) @map("show_rsvp")
+  showGuestbook    Boolean @default(true) @map("show_guestbook")
+  enableMusic      Boolean @default(false) @map("enable_music")
+
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+
+  @@map("invitation_settings")
+}
+
+// ============================================================================
+// 11. WHATSAPP DISTRIBUTION & TRACKING
+// ============================================================================
+
+model InvitationMessageTemplate {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  name        String
+  tone        String   @default("FORMAL") // FORMAL | CASUAL | CUSTOM
+  body        String
+  isDefault   Boolean  @default(false) @map("is_default")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("invitation_message_templates")
+}
+
+model InvitationToken {
+  id          String    @id @default(uuid())
+  workspaceId String    @map("workspace_id")
+  guestId     String    @map("guest_id")
+  token       String    @unique
+  expiresAt   DateTime? @map("expires_at")
+  lastUsedAt  DateTime? @map("last_used_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  guest     Guest            @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, guestId])
+  @@map("invitation_tokens")
+}
+
+model InvitationDistributionLog {
+  id              String   @id @default(uuid())
+  workspaceId     String   @map("workspace_id")
+  guestId         String   @map("guest_id")
+  channel         String   @default("WHATSAPP_CLICK_TO_CHAT") // WHATSAPP_CLICK_TO_CHAT | WHATSAPP_CLOUD_API
+  status          String   @default("SHARED_BY_USER") // PREPARED | SHARED_BY_USER | OPENED | RSVP_SUBMITTED
+  renderedMessage String   @map("rendered_message")
+  clickToChatUrl  String?  @map("click_to_chat_url")
+  sharedAt        DateTime @default(now()) @map("shared_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  guest     Guest            @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, sharedAt])
+  @@index([guestId])
+  @@map("invitation_distribution_logs")
+}
+
+model WhatsappMessageQueue {
+  id                String    @id @default(uuid())
+  workspaceId       String    @map("workspace_id")
+  guestId           String    @map("guest_id")
+  recipientPhone    String    @map("recipient_phone")
+  messageBody       String    @map("message_body")
+  status            String    @default("QUEUED") // QUEUED | SENT | FAILED | DISABLED_NO_CREDENTIALS
+  providerMessageId String?   @map("provider_message_id")
+  errorMessage      String?   @map("error_message")
+  scheduledAt       DateTime? @map("scheduled_at")
+  sentAt            DateTime? @map("sent_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  workspace      WeddingWorkspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  guest          Guest                   @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  deliveryEvents WhatsappDeliveryEvent[]
+
+  @@index([workspaceId, status])
+  @@map("whatsapp_message_queue")
+}
+
+model WhatsappDeliveryEvent {
+  id         String   @id @default(uuid())
+  queueId    String   @map("queue_id")
+  eventType  String   @map("event_type") // SENT | DELIVERED | READ | FAILED
+  rawPayload String?  @map("raw_payload")
+  occurredAt DateTime @default(now()) @map("occurred_at")
+
+  queue WhatsappMessageQueue @relation(fields: [queueId], references: [id], onDelete: Cascade)
+
+  @@index([queueId])
+  @@map("whatsapp_delivery_events")
+}
+
+// ============================================================================
+// 12. SEATING PLANNER
+// ============================================================================
+
+model SeatingTable {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  eventType   String   @default("RECEPTION") @map("event_type") // AKAD | RECEPTION | OTHER
+  name        String
+  shape       String   @default("ROUND") // ROUND | RECTANGLE | VIP
+  capacity    Int      @default(8)
+  posX        Int      @default(0) @map("pos_x")
+  posY        Int      @default(0) @map("pos_y")
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  workspace   WeddingWorkspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  assignments SeatingAssignment[]
+
+  @@index([workspaceId, eventType])
+  @@map("seating_tables")
+}
+
+model SeatingAssignment {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  tableId     String   @map("table_id")
+  guestId     String   @map("guest_id")
+  seatCount   Int      @default(1) @map("seat_count")
+  assignedAt  DateTime @default(now()) @map("assigned_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  table     SeatingTable     @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  guest     Guest            @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@unique([tableId, guestId])
+  @@index([workspaceId])
+  @@map("seating_assignments")
+}
+
+// ============================================================================
+// 13. WEDDING DOCUMENTS (KUA / DUKCAPIL)
+// ============================================================================
+
+model WeddingDocument {
+  id                String    @id @default(uuid())
+  workspaceId       String    @map("workspace_id")
+  workflowType      String    @default("KUA") @map("workflow_type") // KUA | DUKCAPIL | OTHER
+  name              String
+  description       String?
+  responsiblePerson String?   @map("responsible_person")
+  deadline          DateTime?
+  status            String    @default("PENDING") // PENDING | IN_PROGRESS | UPLOADED | VERIFIED
+  fileId            String?   @map("file_id")
+  fileUrl           String?   @map("file_url")
+  notes             String?
+  sortOrder         Int       @default(0) @map("sort_order")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, workflowType])
+  @@map("wedding_documents")
+}
+
+// ============================================================================
+// 14. OUTFITS, RINGS & MOODBOARD
+// ============================================================================
+
+model OutfitItem {
+  id             String   @id @default(uuid())
+  workspaceId    String   @map("workspace_id")
+  personRole     String   @default("BRIDE") @map("person_role") // BRIDE | GROOM | FAMILY | BRIDESMAID | GROOMSMAN
+  wearerName     String?  @map("wearer_name")
+  attireStyle    String   @default("TRADITIONAL") @map("attire_style") // TRADITIONAL | MODERN
+  name           String
+  size           String?
+  tailorName     String?  @map("tailor_name")
+  tailorPhone    String?  @map("tailor_phone")
+  estimatedPrice Int      @default(0) @map("estimated_price")
+  actualPrice    Int      @default(0) @map("actual_price")
+  paymentStatus  String   @default("UNPAID") @map("payment_status") // UNPAID | DP | PAID
+  deliveryStatus String   @default("DESIGNING") @map("delivery_status") // DESIGNING | FITTING | READY | DELIVERED
+  photoUrl       String?  @map("photo_url")
+  notes          String?
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  schedules OutfitSchedule[]
+
+  @@index([workspaceId, personRole])
+  @@map("outfit_items")
+}
+
+model OutfitSchedule {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  outfitId    String   @map("outfit_id")
+  title       String
+  scheduledAt DateTime @map("scheduled_at")
+  location    String?
+  status      String   @default("SCHEDULED") // SCHEDULED | COMPLETED | RESCHEDULED
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  outfit    OutfitItem       @relation(fields: [outfitId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, scheduledAt])
+  @@map("outfit_schedules")
+}
+
+model WeddingRing {
+  id             String   @id @default(uuid())
+  workspaceId    String   @map("workspace_id")
+  ownerLabel     String   @default("COUPLE") @map("owner_label") // PARTNER_1 | PARTNER_2 | COUPLE
+  material       String
+  metalType      String   @map("metal_type")
+  designName     String?  @map("design_name")
+  ringSize       String?  @map("ring_size")
+  engravingText  String?  @map("engraving_text")
+  vendorName     String?  @map("vendor_name")
+  estimatedPrice Int      @default(0) @map("estimated_price")
+  actualPrice    Int      @default(0) @map("actual_price")
+  purchaseStatus String   @default("PLANNED") @map("purchase_status") // PLANNED | ORDERED | PAID
+  deliveryStatus String   @default("NOT_ORDERED") @map("delivery_status") // NOT_ORDERED | IN_PRODUCTION | READY | DELIVERED
+  photoUrl       String?  @map("photo_url")
+  notes          String?
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("wedding_rings")
+}
+
+model MoodboardItem {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  category    String   @default("DECORATION") // DECORATION | THEME | COLOR_PALETTE | OUTFIT | MAKEUP | VENUE | FLOWERS
+  title       String
+  imageUrl    String?  @map("image_url")
+  colorHex    String?  @map("color_hex")
+  sourceUrl   String?  @map("source_url")
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, category])
+  @@map("moodboard_items")
+}
+
+// ============================================================================
+// 15. WEDDING DAY RUNDOWN
+// ============================================================================
+
+model RundownItem {
+  id                String   @id @default(uuid())
+  workspaceId       String   @map("workspace_id")
+  segment           String   @default("AKAD") // AKAD | RECEPTION | TRADITIONAL | FAMILY | PREPARATION
+  title             String
+  startTime         String   @map("start_time") // HH:mm
+  endTime           String   @map("end_time") // HH:mm
+  location          String?
+  description       String?
+  responsiblePerson String?  @map("responsible_person")
+  assignedPartner   String?  @map("assigned_partner")
+  vendorContact     String?  @map("vendor_contact")
+  checklistJson     String?  @map("checklist_json")
+  status            String   @default("PLANNED") // PLANNED | ONGOING | DONE
+  sortOrder         Int      @default(0) @map("sort_order")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  workspace        WeddingWorkspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  responsibilities EventResponsibility[]
+
+  @@index([workspaceId, segment, sortOrder])
+  @@map("rundown_items")
+}
+
+model EventResponsibility {
+  id            String  @id @default(uuid())
+  rundownItemId String  @map("rundown_item_id")
+  picName       String  @map("pic_name")
+  role          String
+  phone         String?
+  isConfirmed   Boolean @default(false) @map("is_confirmed")
+
+  rundownItem RundownItem @relation(fields: [rundownItemId], references: [id], onDelete: Cascade)
+
+  @@index([rundownItemId])
+  @@map("event_responsibilities")
+}
+
+// ============================================================================
+// 16. STORAGE, GALLERY & COLLABORATION
+// ============================================================================
+
+model StoredFile {
+  id           String   @id @default(uuid())
+  workspaceId  String   @map("workspace_id")
+  uploadedById String?  @map("uploaded_by_id")
+  module       String // PROFILE | MAHAR | SESERAHAN | VENDOR | INVITATION | DOCUMENT | OUTFIT | RING | MOODBOARD | GALLERY
+  originalName String   @map("original_name")
+  storageKey   String   @unique @map("storage_key")
+  mimeType     String   @map("mime_type")
+  sizeBytes    Int      @map("size_bytes")
+  isPublic     Boolean  @default(false) @map("is_public")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  workspace  WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  uploadedBy User?            @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, module])
+  @@map("stored_files")
+}
+
+model GalleryAlbum {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  name        String
+  albumType   String   @default("PREPARATION") @map("album_type") // PREWEDDING | PREPARATION | WEDDING_DAY | CUSTOM
+  description String?
+  coverUrl    String?  @map("cover_url")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  photos    GalleryPhoto[]
+
+  @@index([workspaceId])
+  @@map("gallery_albums")
+}
+
+model GalleryPhoto {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  albumId     String   @map("album_id")
+  fileId      String?  @map("file_id")
+  url         String
+  mediaType   String   @default("IMAGE") @map("media_type") // IMAGE | VIDEO
+  caption     String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  album     GalleryAlbum     @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, albumId])
+  @@map("gallery_photos")
+}
+
+model Note {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  authorId    String?  @map("author_id")
+  title       String
+  content     String
+  category    String   @default("IDEA") // DECISION | FAMILY | VENDOR | IDEA | GENERAL
+  isPinned    Boolean  @default(false) @map("is_pinned")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  author    User?            @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, isPinned, updatedAt])
+  @@map("notes")
+}
+
+model Notification {
+  id          String    @id @default(uuid())
+  workspaceId String    @map("workspace_id")
+  userId      String?   @map("user_id")
+  type        String // TASK_DUE | TASK_OVERDUE | PAYMENT_DUE | SAVINGS_MILESTONE | EVENT_UPCOMING | RSVP | PARTNER_INVITE | SYSTEM
+  title       String
+  message     String
+  linkUrl     String?   @map("link_url")
+  isRead      Boolean   @default(false) @map("is_read")
+  readAt      DateTime? @map("read_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, isRead, createdAt])
+  @@map("notifications")
+}
+
+model ActivityLog {
+  id          String   @id @default(uuid())
+  workspaceId String   @map("workspace_id")
+  userId      String?  @map("user_id")
+  action      String // CREATE | UPDATE | DELETE | PUBLISH | CHECK_IN | INVITE | PAYMENT
+  entityType  String   @map("entity_type")
+  entityId    String?  @map("entity_id")
+  summary     String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@map("activity_logs")
+}
+
+// ============================================================================
+// 17. SAAS MULTI-TENANT, SUBSCRIPTIONS, PAYMENTS & SUPER ADMIN
+// ============================================================================
+
+model PlatformAdmin {
+  id            String    @id @default(uuid())
+  userId        String    @unique @map("user_id")
+  role          String    @default("SUPER_ADMIN") // SUPER_ADMIN
+  isActive      Boolean   @default(true) @map("is_active")
+  mfaEnabled    Boolean   @default(false) @map("mfa_enabled")
+  mfaSecret     String?   @map("mfa_secret")
+  mfaVerifiedAt DateTime? @map("mfa_verified_at")
+  lastLoginAt   DateTime? @map("last_login_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions AdminSession[]
+
+  @@map("platform_admins")
+}
+
+model AdminSession {
+  id          String   @id @default(uuid())
+  adminId     String   @map("admin_id")
+  tokenHash   String   @unique @map("token_hash")
+  mfaVerified Boolean  @default(false) @map("mfa_verified")
+  userAgent   String?  @map("user_agent")
+  ipAddress   String?  @map("ip_address")
+  expiresAt   DateTime @map("expires_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  admin PlatformAdmin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+  @@map("admin_sessions")
+}
+
+model SubscriptionPlan {
+  id              String   @id @default(uuid())
+  code            String   @unique
+  tier            String   @default("FREE") // FREE | PREMIUM | LIFETIME
+  name            String
+  description     String?
+  priceIdr        Int      @default(0) @map("price_idr")
+  billingInterval String   @default("MONTHLY") // FREE | MONTHLY | YEARLY | LIFETIME
+  durationDays    Int?     @map("duration_days")
+  trialDays       Int      @default(0) @map("trial_days")
+  gracePeriodDays Int      @default(7) @map("grace_period_days")
+  isActive        Boolean  @default(true) @map("is_active")
+  isPopular       Boolean  @default(false) @map("is_popular")
+  isDefault       Boolean  @default(false) @map("is_default")
+  sortOrder       Int      @default(0) @map("sort_order")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  entitlements  SubscriptionEntitlement[]
+  subscriptions Subscription[]
+  payments      Payment[]
+
+  @@index([isActive, sortOrder])
+  @@map("subscription_plans")
+}
+
+model SubscriptionEntitlement {
+  id        String  @id @default(uuid())
+  planId    String  @map("plan_id")
+  featureKey String @map("feature_key")
+  valueType String  @default("BOOLEAN") @map("value_type") // BOOLEAN | LIMIT
+  boolValue Boolean @default(false) @map("bool_value")
+  intValue  Int?    @map("int_value")
+  label     String?
+
+  plan SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, featureKey])
+  @@map("subscription_entitlements")
+}
+
+model Subscription {
+  id              String    @id @default(uuid())
+  workspaceId     String    @map("workspace_id")
+  planId          String    @map("plan_id")
+  status          String    @default("ACTIVE") // TRIAL | ACTIVE | PAST_DUE | EXPIRED | CANCELLED
+  isCurrent       Boolean   @default(true) @map("is_current")
+  startedAt       DateTime  @default(now()) @map("started_at")
+  trialEndsAt     DateTime? @map("trial_ends_at")
+  expiresAt       DateTime? @map("expires_at")
+  renewsAt        DateTime? @map("renews_at")
+  gracePeriodEndsAt DateTime? @map("grace_period_ends_at")
+  cancelledAt     DateTime? @map("cancelled_at")
+  cancelReason    String?   @map("cancel_reason")
+  autoRenew       Boolean   @default(false) @map("auto_renew")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  plan      SubscriptionPlan @relation(fields: [planId], references: [id])
+  payments  Payment[]
+  invoices  Invoice[]
+
+  @@index([workspaceId, isCurrent])
+  @@index([status, expiresAt])
+  @@map("subscriptions")
+}
+
+model Payment {
+  id                    String    @id @default(uuid())
+  workspaceId           String    @map("workspace_id")
+  userId                String?   @map("user_id")
+  subscriptionId        String?   @map("subscription_id")
+  planId                String    @map("plan_id")
+  couponId              String?   @map("coupon_id")
+  orderId               String    @unique @map("order_id")
+  idempotencyKey        String    @unique @map("idempotency_key")
+  provider              String    @default("TRIPAY") // TRIPAY
+  paymentMethod         String    @map("payment_method") // TriPay channel code: QRIS | BRIVA | BCAVA | DANA | OVO | SHOPEEPAY | ALFAMART | INDOMARET | FREE
+  paymentChannelName    String?   @map("payment_channel_name")
+  paymentGroup          String?   @map("payment_group")
+  providerTransactionId String?   @unique @map("provider_transaction_id")
+  providerPaymentUrl    String?   @map("provider_payment_url")
+  vaNumber              String?   @map("va_number")
+  qrisPayload           String?   @map("qris_payload")
+  qrUrl                 String?   @map("qr_url")
+  amountIdr             Int       @map("amount_idr")
+  discountIdr           Int       @default(0) @map("discount_idr")
+  feeMerchantIdr        Int       @default(0) @map("fee_merchant_idr")
+  feeCustomerIdr        Int       @default(0) @map("fee_customer_idr")
+  totalFeeIdr           Int       @default(0) @map("total_fee_idr")
+  finalAmountIdr        Int       @map("final_amount_idr")
+  currency              String    @default("IDR")
+  status                String    @default("PENDING") // PENDING | PAID | FAILED | EXPIRED | REFUNDED | CANCELLED
+  paidAt                DateTime? @map("paid_at")
+  expiresAt             DateTime? @map("expires_at")
+  instructionsJson      String?   @map("instructions_json")
+  metadataJson          String?   @map("metadata_json")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  workspace     WeddingWorkspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user          User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+  subscription  Subscription?         @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  plan          SubscriptionPlan      @relation(fields: [planId], references: [id])
+  coupon        Coupon?               @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  invoice       Invoice?
+  webhookEvents PaymentWebhookEvent[]
+
+  @@index([workspaceId, createdAt])
+  @@index([status, provider])
+  @@map("payments")
+}
+
+model PaymentWebhookEvent {
+  id              String    @id @default(uuid())
+  paymentId       String?   @map("payment_id")
+  provider        String    @default("TRIPAY") // TRIPAY
+  eventKey        String    @unique @map("event_key")
+  orderId         String?   @map("order_id")
+  signatureValid  Boolean   @default(false) @map("signature_valid")
+  rawPayload      String    @map("raw_payload")
+  processedStatus String    @default("RECEIVED") @map("processed_status") // RECEIVED | PROCESSED | DUPLICATE | REJECTED_SIGNATURE | FAILED
+  errorMessage    String?   @map("error_message")
+  receivedAt      DateTime  @default(now()) @map("received_at")
+  processedAt     DateTime? @map("processed_at")
+
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([provider, orderId])
+  @@map("payment_webhook_events")
+}
+
+model Invoice {
+  id             String    @id @default(uuid())
+  invoiceNumber  String    @unique @map("invoice_number")
+  workspaceId    String    @map("workspace_id")
+  subscriptionId String?   @map("subscription_id")
+  paymentId      String?   @unique @map("payment_id")
+  subtotalIdr    Int       @map("subtotal_idr")
+  discountIdr    Int       @default(0) @map("discount_idr")
+  totalIdr       Int       @map("total_idr")
+  status         String    @default("UNPAID") // UNPAID | PAID | VOID | REFUNDED
+  issuedAt       DateTime  @default(now()) @map("issued_at")
+  dueAt          DateTime? @map("due_at")
+  paidAt         DateTime? @map("paid_at")
+  notes          String?
+
+  workspace    WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  subscription Subscription?    @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  payment      Payment?         @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, issuedAt])
+  @@map("invoices")
+}
+
+model Coupon {
+  id                 String    @id @default(uuid())
+  code               String    @unique
+  description        String?
+  discountType       String    @default("PERCENT") @map("discount_type") // PERCENT | FIXED
+  discountValue      Int       @map("discount_value")
+  maxDiscountIdr     Int?      @map("max_discount_idr")
+  minPurchaseIdr     Int       @default(0) @map("min_purchase_idr")
+  maxRedemptions     Int?      @map("max_redemptions")
+  redemptionCount    Int       @default(0) @map("redemption_count")
+  applicablePlanCode String?   @map("applicable_plan_code")
+  startsAt           DateTime? @map("starts_at")
+  expiresAt          DateTime? @map("expires_at")
+  isActive           Boolean   @default(true) @map("is_active")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  redemptions CouponRedemption[]
+  payments    Payment[]
+
+  @@map("coupons")
+}
+
+model CouponRedemption {
+  id          String   @id @default(uuid())
+  couponId    String   @map("coupon_id")
+  workspaceId String   @map("workspace_id")
+  userId      String?  @map("user_id")
+  paymentId   String?  @unique @map("payment_id")
+  discountIdr Int      @map("discount_idr")
+  redeemedAt  DateTime @default(now()) @map("redeemed_at")
+
+  coupon    Coupon           @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  workspace WeddingWorkspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([couponId, workspaceId])
+  @@map("coupon_redemptions")
+}
+
+model PlatformSetting {
+  id             String   @id @default(uuid())
+  key            String   @unique
+  value          String
+  category       String   @default("GENERAL")
+  description    String?
+  isSecret       Boolean  @default(false) @map("is_secret")
+  isPublic       Boolean  @default(false) @map("is_public")
+  valueType      String   @default("STRING") @map("value_type")
+  encryptedValue String?  @map("encrypted_value")
+  maskedPreview  String?  @map("masked_preview")
+  updatedById    String?  @map("updated_by_id")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([category])
+  @@map("platform_settings")
+}
+
+model OtpChallenge {
+  id            String    @id @default(uuid())
+  userId        String?   @map("user_id")
+  channel       String // WHATSAPP | EMAIL
+  purpose       String // ACCOUNT_VERIFY | LOGIN_OTP | PASSWORD_RESET | PHONE_VERIFY
+  target        String
+  codeHash      String    @map("code_hash")
+  attempts      Int       @default(0)
+  maxAttempts   Int       @default(5) @map("max_attempts")
+  expiresAt     DateTime  @map("expires_at")
+  consumedAt    DateTime? @map("consumed_at")
+  ipAddress     String?   @map("ip_address")
+  deliveryLogId String?   @map("delivery_log_id")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([target, purpose, createdAt])
+  @@index([userId, purpose])
+  @@index([expiresAt])
+  @@map("otp_challenges")
+}
+
+model MessageDeliveryLog {
+  id                String   @id @default(uuid())
+  channel           String // EMAIL | WHATSAPP | TRIPAY
+  eventType         String   @map("event_type")
+  provider          String
+  recipient         String
+  subject           String?
+  status            String // SENT | FAILED | SKIPPED | CONNECTED | DISCONNECTED
+  providerMessageId String?  @map("provider_message_id")
+  errorMessage      String?  @map("error_message")
+  metadataJson      String?  @map("metadata_json")
+  workspaceId       String?  @map("workspace_id")
+  userId            String?  @map("user_id")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@index([channel, createdAt])
+  @@index([eventType, createdAt])
+  @@index([status])
+  @@map("message_delivery_logs")
+}
+
+model PlatformAuditLog {
+  id           String   @id @default(uuid())
+  actorUserId  String?  @map("actor_user_id")
+  actorEmail   String?  @map("actor_email")
+  action       String
+  targetType   String   @map("target_type")
+  targetId     String?  @map("target_id")
+  summary      String
+  metadataJson String?  @map("metadata_json")
+  ipAddress    String?  @map("ip_address")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
+  @@map("platform_audit_logs")
+}
+
+model WhatsAppGatewaySession {
+  id                   String    @id
+  provider             String    @default("BAILEYS_QR")
+  status               String    @default("DISCONNECTED") // DISCONNECTED | CONNECTING | QR_READY | CONNECTED | LOGGED_OUT | ERROR
+  desiredState         String    @default("DISCONNECTED") @map("desired_state") // CONNECTED | DISCONNECTED | RECONNECT_REQUESTED
+  commandNonce         String?   @map("command_nonce")
+  encryptedQr          String?   @map("encrypted_qr")
+  qrExpiresAt          DateTime? @map("qr_expires_at")
+  connectedPhone       String?   @map("connected_phone")
+  connectedName        String?   @map("connected_name")
+  lastConnectedAt      DateTime? @map("last_connected_at")
+  lastDisconnectedAt   DateTime? @map("last_disconnected_at")
+  lastDisconnectReason String?   @map("last_disconnect_reason")
+  reconnectAttempts    Int       @default(0) @map("reconnect_attempts")
+  workerHeartbeatAt    DateTime? @map("worker_heartbeat_at")
+  workerPid            Int?      @map("worker_pid")
+  leaseOwner           String?   @map("lease_owner")
+  leaseExpiresAt       DateTime? @map("lease_expires_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  @@map("whatsapp_gateway_sessions")
+}
+
+model WhatsAppOutboundQueue {
+  id                  String    @id @default(uuid())
+  idempotencyKey      String?   @unique @map("idempotency_key")
+  eventType           String    @map("event_type")
+  recipientPhone      String    @map("recipient_phone")
+  encryptedPayload    String    @map("encrypted_payload")
+  isSensitive         Boolean   @default(false) @map("is_sensitive")
+  otpChallengeId      String?   @map("otp_challenge_id")
+  expiresAt           DateTime? @map("expires_at")
+  status              String    @default("PENDING") // PENDING | PROCESSING | SENT | FAILED | CANCELLED
+  attempts            Int       @default(0)
+  maxAttempts         Int       @default(3) @map("max_attempts")
+  nextAttemptAt       DateTime  @default(now()) @map("next_attempt_at")
+  processingStartedAt DateTime? @map("processing_started_at")
+  sentConfirmedAt     DateTime? @map("sent_confirmed_at")
+  providerMessageId   String?   @map("provider_message_id")
+  errorMessage        String?   @map("error_message")
+  deliveryLogId       String?   @map("delivery_log_id")
+  workspaceId         String?   @map("workspace_id")
+  userId              String?   @map("user_id")
+  sentAt              DateTime? @map("sent_at")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  @@index([status, nextAttemptAt])
+  @@index([status, processingStartedAt])
+  @@index([expiresAt])
+  @@index([createdAt])
+  @@map("whatsapp_outbound_queue")
+}
