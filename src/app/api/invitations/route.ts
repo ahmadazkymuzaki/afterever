@@ -11,7 +11,9 @@ import { ensureAll50TemplatesInDb } from "@/lib/invitations/sync-templates";
 import { isValidQuranAudioUrl } from "@/lib/invitations/music-library";
 import { isValidLibraryMusicUrl } from "@/lib/invitations/templates-registry";
 import {
+  BACKDROP_URL_PATTERN,
   DEFAULT_SECTION_ORDER,
+  parseStudioBackdrops,
   type StudioSectionKey,
 } from "@/lib/invitations/types";
 import { prisma } from "@/lib/prisma";
@@ -94,8 +96,31 @@ const experience3dSchema = z
   })
   .optional();
 
+function safeJson(raw: string | null | undefined): unknown {
+  if (!raw) return undefined;
+  try {
+    return (JSON.parse(raw) as { backdrops?: unknown }).backdrops;
+  } catch {
+    return undefined;
+  }
+}
+
+const backdropPhotoSchema = z
+  .object({
+    url: z.string().regex(BACKDROP_URL_PATTERN, "Foto latar harus dari media undangan Anda."),
+    dim: z.number().min(0).max(0.85).optional(),
+    focus: z.enum(["top", "center", "bottom"]).optional(),
+  })
+  .optional();
+
 const studioConfigSchema = z
   .object({
+    backdrops: z
+      .object({ hero: backdropPhotoSchema, middle: backdropPhotoSchema, closing: backdropPhotoSchema })
+      .optional(),
+    smoothScroll: z.boolean().optional(),
+    cursorGlow: z.boolean().optional(),
+    motionIntensity: z.enum(["soft", "balanced", "dramatic"]).optional(),
     secondaryColor: hexColorField,
     textColor: hexColorField,
     buttonColor: hexColorField,
@@ -324,14 +349,22 @@ export async function PATCH(req: NextRequest) {
       d.partner2PhotoUrl,
       d.qrisImageUrl,
     ].filter((u): u is string => Boolean(u));
-    for (const refUrl of referencedUrls) {
+    // Backdrops are shown to guests, so they must also be public files of this workspace.
+    const backdropUrls = Object.values(d.studioConfig?.backdrops ?? {})
+      .map((b) => b?.url)
+      .filter((u): u is string => Boolean(u));
+    for (const refUrl of [...referencedUrls, ...backdropUrls]) {
       const fileId = extractStoredFileIdFromUrl(refUrl);
       if (fileId) {
         const stored = await prisma.storedFile.findUnique({
           where: { id: fileId },
-          select: { workspaceId: true },
+          select: { workspaceId: true, isPublic: true },
         });
-        if (!stored || stored.workspaceId !== workspace.id) {
+        if (
+          !stored ||
+          stored.workspaceId !== workspace.id ||
+          (backdropUrls.includes(refUrl) && !stored.isPublic)
+        ) {
           return NextResponse.json(
             { error: "File media/audio tidak ditemukan di workspace Anda." },
             { status: 403 }
@@ -518,8 +551,18 @@ export async function PATCH(req: NextRequest) {
     ) {
       replacedUrls.push(existing.qrisImageUrl);
     }
-    if (replacedUrls.length > 0) {
-      await deleteStoredFilesByUrls(workspace.id, replacedUrls);
+    // Never delete a photo still used as a section backdrop (e.g. an old cover picked as backdrop).
+    let backdropInUse = backdropUrls;
+    if (!d.studioConfig) {
+      const section = await prisma.invitationSection.findFirst({
+        where: { invitationId: existing.id, sectionKey: "STUDIO_CONFIG" },
+        select: { content: true },
+      });
+      backdropInUse = Object.values(parseStudioBackdrops(safeJson(section?.content))).map((b) => b!.url);
+    }
+    const deletable = replacedUrls.filter((u): u is string => Boolean(u) && !backdropInUse.includes(u as string));
+    if (deletable.length > 0) {
+      await deleteStoredFilesByUrls(workspace.id, deletable);
     }
 
     if (d.isPublished !== undefined) {

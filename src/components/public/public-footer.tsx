@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HeartHandshake } from "lucide-react";
+import { INVITATION_TEMPLATES } from "@/lib/invitations/templates-registry";
 
 export function PublicFooter() {
   return (
@@ -29,7 +30,7 @@ export function PublicFooter() {
             <ul className="mt-3 space-y-2 text-sm text-[#647068]">
               <li>
                 <Link href="/templates" className="hover:text-[#1F2421]">
-                  Galeri 120 Template Undangan
+                  Galeri {INVITATION_TEMPLATES.length} Template Undangan
                 </Link>
               </li>
               <li>

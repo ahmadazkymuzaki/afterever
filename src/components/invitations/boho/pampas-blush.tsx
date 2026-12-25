@@ -43,6 +43,8 @@ import {
   suggestReadableTextColor,
 } from "@/lib/invitations/types";
 import { InvitationMusicPlayer } from "../invitation-music-player";
+import { SmoothScroll, smoothScrollTo, useSmoothScrollLock } from "@/components/motion/smooth-scroll";
+import { CursorGlow } from "@/components/motion/cursor-glow";
 import { FolioLightbox } from "../editorial/folio-lightbox";
 import { copyText, useCountdown, useRsvp, type InvitationMode, type RsvpStatus } from "../shared/use-invitation-core";
 import { FrameSpray, PampasCorner } from "./pampas-ornaments";
@@ -240,6 +242,9 @@ export function PampasBlush({
     }
   }, [openingResetKey, onlyRsvp]);
 
+  useSmoothScrollLock(!opened);
+  useSmoothScrollLock(lightboxIdx !== null);
+
   // Lock the page behind the cover.
   useEffect(() => {
     if (contained || opened) return;
@@ -328,7 +333,10 @@ export function PampasBlush({
 
   const goTo = (id: string) => {
     const el = (contained ? scrollerRef.current : document)?.querySelector(`[data-pb-section="${id}"]`);
-    el?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    if (!el) return;
+    setAutoScroll(false);
+    if (!contained && smoothScrollTo(el as HTMLElement)) return;
+    el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
 
   const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -862,6 +870,11 @@ export function PampasBlush({
           .pb-input { width: 100%; min-height: 46px; border-radius: 10px; border: 1px solid ${hexWithAlpha(theme.brown, 0.25)}; background: #fff; padding: 0 14px; font-size: 15px; color: ${theme.ink}; outline: none; box-shadow: 0 4px 12px -10px rgba(60,40,25,0.5); transition: border-color .25s, box-shadow .25s; }
           .pb-input:focus { border-color: ${theme.brown}; box-shadow: 0 0 0 3px ${hexWithAlpha(theme.brown, 0.18)}; }
         `}</style>
+        {/* Lenis follows the auto-scroll's native scrollTop changes; any wheel input stops the auto-scroll. */}
+        <SmoothScroll enabled={!contained && !onlyRsvp && studioConfig.smoothScroll !== false} />
+        {opened && !contained && studioConfig.cursorGlow !== false && (
+          <CursorGlow color={theme.brown} strength={0.12} className="z-[45]" />
+        )}
         <div ref={scrollerRef} className={contained ? "h-full overflow-y-auto overflow-x-hidden overscroll-contain" : "overflow-x-clip"}>
           <div className="ea-paper-texture">
             <div className="ea-blush-wash">

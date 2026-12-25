@@ -1,17 +1,29 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { useRef } from "react";
 import {
   AnimatePresence,
   motion,
-  useScroll,
-  useTransform,
 } from "framer-motion";
 import type { MotionProfileConfig } from "@/lib/invitations/motion-engine";
+import type { BackdropFocus } from "@/lib/motion/motion-math";
+import { RevealGroup, useInsideRevealGroup, type RevealKind } from "@/components/motion/reveal";
+import { ParallaxImage } from "@/components/motion/parallax-image";
+import { SectionBackdrop } from "@/components/motion/section-backdrop";
 import type { ScrollRevealType, TextAnimationType } from "@/lib/invitations/types";
 
+export interface SectionBackdropConfig {
+  src?: string | null;
+  bg: string;
+  text: string;
+  accent?: string;
+  dim?: number;
+  focus?: BackdropFocus;
+}
+
 interface MotionSectionProps {
+  /** Photo behind the section (v2 only); the section then spans the full width. */
+  backdrop?: SectionBackdropConfig | null;
   children: ReactNode;
   reveal: ScrollRevealType;
   profile: MotionProfileConfig;
@@ -20,112 +32,6 @@ interface MotionSectionProps {
   "data-ea-section"?: string;
 }
 
-export function MotionSection({
-  children,
-  reveal,
-  profile,
-  className = "",
-  "data-ea-section": dataSection,
-}: MotionSectionProps) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-
-  const parallaxOffset = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [profile.parallaxStrength, -profile.parallaxStrength]
-  );
-
-  if (profile.reduced) {
-    return (
-      <div data-ea-section={dataSection} className={className}>
-        {children}
-      </div>
-    );
-  }
-
-  if (reveal === "parallax" && profile.parallaxStrength > 0) {
-    return (
-      <motion.div
-        ref={ref}
-        data-ea-section={dataSection}
-        className={className}
-        style={{ y: parallaxOffset }}
-        initial={{ opacity: 0.9 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.08 }}
-        transition={{ duration: profile.duration, ease: profile.ease }}
-      >
-        {children}
-      </motion.div>
-    );
-  }
-
-  const variants: Record<
-    ScrollRevealType,
-    { initial: Record<string, unknown>; target: Record<string, unknown> }
-  > = {
-    fade: {
-      initial: { opacity: 0, y: 10 },
-      target: { opacity: 1, y: 0 },
-    },
-    "slide-up": {
-      initial: { opacity: 0, y: 24 },
-      target: { opacity: 1, y: 0 },
-    },
-    "slide-side": {
-      initial: { opacity: 0, x: -22 },
-      target: { opacity: 1, x: 0 },
-    },
-    stagger: {
-      initial: { opacity: 0, y: 18 },
-      target: { opacity: 1, y: 0 },
-    },
-    "image-mask": {
-      initial: { opacity: 0, scale: 0.97 },
-      target: { opacity: 1, scale: 1 },
-    },
-    "text-line": {
-      initial: { opacity: 0, y: 14 },
-      target: { opacity: 1, y: 0 },
-    },
-    parallax: {
-      initial: { opacity: 0, y: 20 },
-      target: { opacity: 1, y: 0 },
-    },
-    scale: {
-      initial: { opacity: 0, scale: 0.94 },
-      target: { opacity: 1, scale: 1 },
-    },
-    "blur-focus": {
-      initial: { opacity: 0, filter: "blur(6px)", y: 12 },
-      target: { opacity: 1, filter: "blur(0px)", y: 0 },
-    },
-    timeline: {
-      initial: { opacity: 0, y: 18 },
-      target: { opacity: 1, y: 0 },
-    },
-  };
-
-  const chosen = variants[reveal] ?? variants.fade;
-
-  return (
-    <motion.div
-      ref={ref}
-      data-ea-section={dataSection}
-      className={className}
-      initial={chosen.initial as never}
-      whileInView={chosen.target as never}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: profile.duration, ease: profile.ease }}
-    >
-      {children}
-    </motion.div>
-  );
-}
 
 interface AnimatedHeadingProps {
   text: string;
@@ -136,122 +42,6 @@ interface AnimatedHeadingProps {
   style?: CSSProperties;
 }
 
-export function AnimatedHeading({
-  text,
-  mode,
-  reduced = false,
-  as = "h1",
-  className = "",
-  style,
-}: AnimatedHeadingProps) {
-  const Tag = as;
-
-  if (reduced) {
-    return (
-      <Tag className={className} style={style}>
-        {text}
-      </Tag>
-    );
-  }
-
-  if (mode === "tracking-expand") {
-    return (
-      <motion.div
-        initial={{ opacity: 0, letterSpacing: "0.06em", y: 8 }}
-        whileInView={{ opacity: 1, letterSpacing: "0em", y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <Tag className={className} style={style}>
-          {text}
-        </Tag>
-      </motion.div>
-    );
-  }
-
-  if (mode === "letter-reveal" && text.length <= 42) {
-    const chars = Array.from(text);
-    return (
-      <Tag className={className} style={style} aria-label={text}>
-        <span aria-hidden="true">
-          {chars.map((ch, idx) => (
-            <motion.span
-              key={`${idx}-${ch}`}
-              className="inline-block"
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{
-                duration: 0.42,
-                delay: Math.min(idx * 0.018, 0.45),
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              {ch === " " ? "\u00A0" : ch}
-            </motion.span>
-          ))}
-        </span>
-      </Tag>
-    );
-  }
-
-  if (mode === "word-stagger" || mode === "letter-reveal") {
-    const words = text.split(/\s+/).filter(Boolean);
-    return (
-      <Tag className={className} style={style} aria-label={text}>
-        <span aria-hidden="true" className="inline-flex flex-wrap justify-center gap-x-[0.26em]">
-          {words.map((word, idx) => (
-            <motion.span
-              key={`${idx}-${word}`}
-              className="inline-block"
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{
-                duration: 0.5,
-                delay: Math.min(idx * 0.07, 0.42),
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              {word}
-            </motion.span>
-          ))}
-        </span>
-      </Tag>
-    );
-  }
-
-  if (mode === "line-reveal") {
-    return (
-      <div className="overflow-hidden">
-        <motion.div
-          initial={{ opacity: 0, y: "100%" }}
-          whileInView={{ opacity: 1, y: "0%" }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <Tag className={className} style={style}>
-            {text}
-          </Tag>
-        </motion.div>
-      </div>
-    );
-  }
-
-  // "elegant-fade" fallback
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <Tag className={className} style={style}>
-        {text}
-      </Tag>
-    </motion.div>
-  );
-}
 
 interface MaskedImageRevealProps {
   src: string;
@@ -265,54 +55,6 @@ interface MaskedImageRevealProps {
   zoomOnHover?: boolean;
 }
 
-export function MaskedImageReveal({
-  src,
-  alt,
-  reduced = false,
-  delay = 0,
-  className = "",
-  imgClassName = "h-full w-full object-cover",
-  style,
-  priority = false,
-  zoomOnHover = true,
-}: MaskedImageRevealProps) {
-  if (reduced) {
-    return (
-      <div className={`overflow-hidden ${className}`} style={style}>
-        <img
-          src={src}
-          alt={alt}
-          loading={priority ? "eager" : "lazy"}
-          decoding="async"
-          className={imgClassName}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <motion.div
-      className={`overflow-hidden ${className}`}
-      style={style}
-      initial={{ opacity: 0, clipPath: "inset(8% 4% 8% 4% round 12px)" }}
-      whileInView={{ opacity: 1, clipPath: "inset(0% 0% 0% 0% round 0px)" }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.78, delay, ease: [0.16, 1, 0.3, 1] }}
-    >
-      <motion.img
-        src={src}
-        alt={alt}
-        loading={priority ? "eager" : "lazy"}
-        decoding="async"
-        className={`${imgClassName} ${zoomOnHover ? "transition-transform duration-700 hover:scale-[1.04]" : ""}`}
-        initial={{ scale: 1.07 }}
-        whileInView={{ scale: 1 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
-      />
-    </motion.div>
-  );
-}
 
 export function AnimatedCountdownDigit({
   value,
@@ -380,4 +122,120 @@ export function GentleFloatingElement({
       {children}
     </motion.div>
   );
+}
+
+
+// ---------------------------------------------------------------------------
+// Shared reveal / parallax (src/components/motion).
+// ---------------------------------------------------------------------------
+
+const REVEAL_KIND_BY_TYPE: Record<ScrollRevealType, RevealKind> = {
+  fade: "fade",
+  "slide-up": "block",
+  "slide-side": "side",
+  stagger: "block",
+  "image-mask": "scale",
+  "text-line": "block",
+  parallax: "block",
+  scale: "scale",
+  "blur-focus": "block",
+  timeline: "block",
+};
+
+export function MotionSection(props: MotionSectionProps) {
+  const { children, reveal, className = "", backdrop, "data-ea-section": dataSection } = props;
+  const kind = REVEAL_KIND_BY_TYPE[reveal] ?? "block";
+  if (backdrop) {
+    return (
+      <div data-ea-section={dataSection} className="relative isolate overflow-hidden py-6 sm:py-10">
+        <SectionBackdrop {...backdrop} />
+        <RevealGroup auto kind={kind} className={`relative z-[1] ${className}`}>
+          {children}
+        </RevealGroup>
+      </div>
+    );
+  }
+  return (
+    <RevealGroup auto kind={kind} className={className} data-ea-section={dataSection}>
+      {children}
+    </RevealGroup>
+  );
+}
+
+function headingItems(text: string, mode: TextAnimationType): ReactNode {
+  if (mode === "letter-reveal" && text.length <= 42) {
+    const words = text.split(/(\s+)/);
+    return words.map((w, wi) =>
+      /^\s+$/.test(w) ? (
+        w
+      ) : (
+        <span key={wi} className="inline-block whitespace-nowrap">
+          {Array.from(w).map((ch, ci) => (
+            <span key={ci} data-rv="char">
+              {ch}
+            </span>
+          ))}
+        </span>
+      )
+    );
+  }
+  if (mode === "word-stagger" || mode === "letter-reveal") {
+    return text.split(/(\s+)/).map((w, i) =>
+      /^\s+$/.test(w) ? w : (
+        <span key={i} data-rv="word">
+          {w}
+        </span>
+      )
+    );
+  }
+  if (mode === "line-reveal") {
+    return (
+      <span className="rv-line-mask">
+        <span data-rv="line" className="block">
+          {text}
+        </span>
+      </span>
+    );
+  }
+  return (
+    <span data-rv={mode === "tracking-expand" ? "scale" : "fade"} className="inline-block">
+      {text}
+    </span>
+  );
+}
+
+/**
+ * v2 heading: the visible animated copy is aria-hidden and a visually-hidden copy carries the full
+ * text for screen readers. Words never split mid-word; long names wrap normally; descenders and
+ * script swashes are not clipped.
+ */
+export function AnimatedHeading(props: AnimatedHeadingProps) {
+  const inGroup = useInsideRevealGroup();
+  const { text, mode, reduced = false, as = "h1", className = "", style } = props;
+  const Tag = as;
+  const heading = reduced ? (
+    <Tag className={`[overflow-wrap:anywhere] ${className}`} style={style}>
+      {text}
+    </Tag>
+  ) : (
+    <Tag className={`[overflow-wrap:anywhere] ${className}`} style={style}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{headingItems(text, mode)}</span>
+    </Tag>
+  );
+  if (inGroup || reduced) return heading;
+  return <RevealGroup className="contents">{heading}</RevealGroup>;
+}
+
+/** v2 image: curtain reveal with a slight zoom-out, then a gentle drift inside its frame. */
+export function MaskedImageReveal(props: MaskedImageRevealProps & { drift?: number; sizes?: string }) {
+  const inGroup = useInsideRevealGroup();
+  const { src, alt, className = "", style, priority = false, drift = 0.5, sizes } = props;
+  const node = (
+    <div data-rv="image" className={`overflow-hidden ${className}`} style={style}>
+      <ParallaxImage src={src} alt={alt} sizes={sizes} priority={priority} depth={drift} className="h-full w-full" />
+    </div>
+  );
+  if (inGroup) return node;
+  return <RevealGroup className="contents">{node}</RevealGroup>;
 }

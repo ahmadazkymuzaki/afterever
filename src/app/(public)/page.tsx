@@ -27,6 +27,16 @@ import { FaqAccordion, type FaqItem } from "@/components/public/faq-accordion";
 import { prisma } from "@/lib/prisma";
 import { ensureDefaultPlansAndSettings } from "@/lib/saas-defaults";
 import { formatIDR } from "@/lib/utils";
+import { RevealGroup } from "@/components/motion/reveal";
+import { SectionBackdrop } from "@/components/motion/section-backdrop";
+import { ParallaxImage } from "@/components/motion/parallax-image";
+import { ScrollProgressLine } from "@/components/motion/scroll-progress-line";
+import { DepthRise } from "@/components/public/landing-motion";
+
+const TEMPLATE_COUNT = INVITATION_TEMPLATES.length;
+const CATEGORY_COUNT = TEMPLATE_CATEGORIES.length;
+/** Largest showcase cards: templates that ship a real hero photograph. */
+const FEATURED_TEMPLATES = INVITATION_TEMPLATES.filter((t) => t.heroPhotoUrl).slice(0, 3);
 
 export const dynamic = "force-dynamic";
 
@@ -164,23 +174,29 @@ export default async function LandingPage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-[#E8DFD3]/70 bg-gradient-to-b from-[#FAF8F5] via-[#FAF8F5] to-[#F3EFEA]/70 pt-14 pb-16 sm:pt-20 sm:pb-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <Badge className="mb-5 px-3.5 py-1 text-xs">
+      <section className="relative isolate overflow-hidden border-b border-[#E8DFD3]/70 bg-[#FAF8F5] pt-14 pb-16 sm:pt-20 sm:pb-24">
+        <SectionBackdrop src="/demo/garden-venue.jpg" bg="#FAF8F5" text="#1F2421" accent="#B08D57" dim={0.6} minVeil={0.84} priority />
+        <div className="relative z-[1] mx-auto max-w-6xl px-4 sm:px-6">
+          <RevealGroup className="mx-auto max-w-3xl text-center">
+            <Badge data-rv="fade" className="mb-5 px-3.5 py-1 text-xs">
               <HeartHandshake className="h-3.5 w-3.5" />
               Workspace Persiapan Pernikahan untuk Pasangan Indonesia
             </Badge>
             <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-[#1F2421] sm:text-6xl">
-              Your Wedding,{" "}
-              <span className="italic text-[#5C7C67]">Beautifully Planned.</span>
+              <span className="sr-only">Your Wedding, Beautifully Planned.</span>
+              <span aria-hidden="true">
+                <span data-rv="word">Your</span> <span data-rv="word">Wedding,</span>{" "}
+                <span className="italic text-[#5C7C67]">
+                  <span data-rv="word">Beautifully</span> <span data-rv="word">Planned.</span>
+                </span>
+              </span>
             </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#647068] sm:text-lg">
+            <p data-rv="block" className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#647068] sm:text-lg">
               Satu ruang kerja privat untuk Anda dan pasangan mengelola seluruh
               perjalanan pernikahan—dari tabungan, anggaran IDR, mahar, seserahan,
               vendor, berkas KUA/Dukcapil, hingga undangan digital dan check-in hari-H.
             </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div data-rv="block" className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link href="/register" className="w-full sm:w-auto">
                 <Button size="lg" className="w-full sm:w-auto">
                   Mulai Rencanakan
@@ -189,7 +205,7 @@ export default async function LandingPage() {
               </Link>
               <Link href="/templates" className="w-full sm:w-auto">
                 <Button variant="outline" size="lg" className="w-full sm:w-auto">
-                  Jelajahi 50 Template
+                  Jelajahi {TEMPLATE_COUNT} Template
                 </Button>
               </Link>
             </div>
@@ -205,12 +221,16 @@ export default async function LandingPage() {
                 </code>
               </p>
             )}
-          </div>
+          </RevealGroup>
 
           {/* Interactive Dashboard Preview */}
-          <div className="mt-12 sm:mt-16">
-            <DashboardPreview />
-          </div>
+          <RevealGroup className="mt-12 sm:mt-16">
+            <DepthRise>
+              <div data-rv="scale">
+                <DashboardPreview />
+              </div>
+            </DepthRise>
+          </RevealGroup>
         </div>
       </section>
 
@@ -228,13 +248,14 @@ export default async function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <RevealGroup className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((f) => {
               const Icon = f.icon;
               return (
                 <div
                   key={f.title}
-                  className="rounded-2xl border border-[#E8DFD3] bg-white p-6 transition-all hover:-translate-y-0.5 hover:shadow-md"
+                  data-rv="block"
+                  className="rounded-2xl border border-[#E8DFD3] bg-white p-6 transition-[translate,box-shadow] hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EBF1EC] text-[#476251]">
                     <Icon className="h-5 w-5" />
@@ -248,7 +269,7 @@ export default async function LandingPage() {
                 </div>
               );
             })}
-          </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -256,16 +277,46 @@ export default async function LandingPage() {
       <section className="border-t border-[#E8DFD3] bg-[#F6F2EC] py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
-            <Badge variant="gold">120 Template Interaktif &bull; 21 Kategori &bull; Edisi Adventure &amp; Nature</Badge>
+            <Badge variant="gold">{TEMPLATE_COUNT} Template Interaktif &bull; {CATEGORY_COUNT} Kategori &bull; Edisi Adventure &amp; Nature</Badge>
             <h2 className="mt-3 font-display text-3xl font-semibold text-[#1F2421] sm:text-4xl">
               Explore Our Wedding Invitation Designs
             </h2>
             <p className="mt-3 text-sm text-[#647068] sm:text-base">
-              Find the perfect design for your unforgettable day. Pilih dari 120 template mewah, Adventure &amp; Nature Nusantara berfoto autentik, adat Indonesia, Islami, editorial, hingga pengalaman interaktif.
+              Find the perfect design for your unforgettable day. Pilih dari {TEMPLATE_COUNT} template mewah, Adventure &amp; Nature Nusantara berfoto autentik, adat Indonesia, Islami, editorial, hingga pengalaman interaktif.
             </p>
           </div>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          {/* Large live previews with real photography */}
+          <RevealGroup className="mt-10 grid gap-5 lg:grid-cols-3 lg:grid-rows-2">
+            {FEATURED_TEMPLATES.map((t, i) => (
+              <Link
+                key={t.code}
+                href={`/demo/${t.code}`}
+                data-rv="image"
+                className={`group relative block overflow-hidden rounded-3xl border border-[#E8DFD3] bg-[#1F2421] shadow-[0_24px_60px_-34px_rgba(31,36,33,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C7C67]/60 ${
+                  i === 0 ? "lg:col-span-2 lg:row-span-2" : ""
+                }`}
+              >
+                <ParallaxImage
+                  src={t.heroPhotoUrl!}
+                  alt={`Pratinjau template ${t.name}`}
+                  sizes={i === 0 ? "(min-width: 1024px) 760px, 100vw" : "(min-width: 1024px) 370px, 100vw"}
+                  className={i === 0 ? "h-[340px] sm:h-[460px] lg:h-full lg:min-h-[520px]" : "h-[240px] lg:h-full lg:min-h-[250px]"}
+                  imgClassName="transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141816]/85 via-[#141816]/25 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 text-white">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#E9D6B0]">{t.categoryLabel}</p>
+                  <p className={`mt-1 font-display font-semibold leading-tight ${i === 0 ? "text-3xl sm:text-4xl" : "text-2xl"}`}>{t.name}</p>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-white/90 transition-colors group-hover:text-white">
+                    Lihat Live Demo <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </RevealGroup>
+
+          <RevealGroup className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {TEMPLATE_CATEGORIES.slice(-1)
               .concat(TEMPLATE_CATEGORIES.slice(10, 15))
               .concat(TEMPLATE_CATEGORIES.slice(0, 4))
@@ -275,7 +326,8 @@ export default async function LandingPage() {
               return (
                 <div
                   key={flagship.code}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#E8DFD3] bg-white p-3.5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md"
+                  data-rv="block"
+                  className="group flex flex-col justify-between rounded-2xl border border-[#E8DFD3] bg-white p-3.5 shadow-xs transition-[translate,box-shadow] hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div>
                     <TemplateThumbnail template={flagship} />
@@ -315,12 +367,12 @@ export default async function LandingPage() {
                 </div>
               );
             })}
-          </div>
+          </RevealGroup>
 
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link href="/templates" className="w-full sm:w-auto">
               <Button size="lg" className="w-full sm:w-auto">
-                Explore All Templates (120)
+                Explore All Templates ({TEMPLATE_COUNT})
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
@@ -348,10 +400,16 @@ export default async function LandingPage() {
             </h2>
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-4">
+          {/* Progress fills as the steps scroll past */}
+          <div className="relative mt-12 hidden h-px md:block">
+            <ScrollProgressLine color="#5C7C67" orientation="horizontal" trackOpacity={0.15} className="absolute inset-0" />
+          </div>
+          <RevealGroup className="relative mt-6 grid gap-6 pl-6 md:mt-8 md:grid-cols-4 md:pl-0">
+            <ScrollProgressLine color="#5C7C67" trackOpacity={0.15} className="absolute left-1.5 top-2 bottom-2 w-px md:hidden" />
             {STEPS.map((step) => (
               <div
                 key={step.num}
+                data-rv="block"
                 className="rounded-2xl border border-[#E8DFD3] bg-[#FAF8F5] p-6"
               >
                 <span className="font-display text-3xl font-semibold text-[#5C7C67]">
@@ -365,7 +423,7 @@ export default async function LandingPage() {
                 </p>
               </div>
             ))}
-          </div>
+          </RevealGroup>
         </div>
       </section>
 
@@ -604,7 +662,9 @@ export default async function LandingPage() {
       {/* Final CTA */}
       <section className="py-16 sm:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="rounded-3xl bg-[#5C7C67] px-6 py-12 text-center text-white shadow-lg sm:px-12 sm:py-16">
+          <div className="relative isolate overflow-hidden rounded-3xl bg-[#5C7C67] px-6 py-12 text-center text-white shadow-lg sm:px-12 sm:py-16">
+            <SectionBackdrop src="/demo/nature/labuan-bajo-sunset.jpg" bg="#46634F" text="#FFFFFF" accent="#E9D6B0" dim={0.5} minVeil={0.55} />
+            <RevealGroup auto className="relative z-[1]">
             <h2 className="font-display text-3xl font-semibold sm:text-5xl">
               Siap Merencanakan Hari Bahagia Bersama?
             </h2>
@@ -632,6 +692,7 @@ export default async function LandingPage() {
                 </Button>
               </Link>
             </div>
+            </RevealGroup>
           </div>
         </div>
       </section>

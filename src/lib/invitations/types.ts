@@ -403,6 +403,46 @@ export interface TemplateDefinition {
   seoKeywords: string[];
 }
 
+export type MotionIntensityId = "soft" | "balanced" | "dramatic";
+export type BackdropSlotKey = "hero" | "middle" | "closing";
+export type BackdropFocusId = "top" | "center" | "bottom";
+
+/** Photo the couple picked for a section backdrop. */
+export interface StudioBackdropPhoto {
+  url: string;
+  /** Veil opacity 0..0.85 (raised automatically when needed for text contrast). */
+  dim?: number;
+  focus?: BackdropFocusId;
+}
+
+/**
+ * Only the workspace's own public media or the bundled demo photos may be used as backdrops,
+ * so a backdrop can never point at a private file or an outside host.
+ */
+export const BACKDROP_URL_PATTERN =
+  /^(?:\/api\/public-media\/[A-Za-z0-9_-]+|\/demo\/[A-Za-z0-9/_.-]+\.(?:jpe?g|png|webp))$/;
+
+function parseBackdropPhoto(raw: unknown): StudioBackdropPhoto | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.url !== "string" || !BACKDROP_URL_PATTERN.test(r.url) || r.url.includes("..")) return undefined;
+  return {
+    url: r.url,
+    dim: typeof r.dim === "number" && Number.isFinite(r.dim) ? Math.min(0.85, Math.max(0, r.dim)) : undefined,
+    focus: r.focus === "top" || r.focus === "bottom" || r.focus === "center" ? r.focus : undefined,
+  };
+}
+
+export function parseStudioBackdrops(raw: unknown): Partial<Record<BackdropSlotKey, StudioBackdropPhoto>> {
+  const out: Partial<Record<BackdropSlotKey, StudioBackdropPhoto>> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const slot of ["hero", "middle", "closing"] as const) {
+    const photo = parseBackdropPhoto((raw as Record<string, unknown>)[slot]);
+    if (photo) out[slot] = photo;
+  }
+  return out;
+}
+
 export interface StudioCustomization {
   secondaryColor?: string;
   textColor?: string;
@@ -435,6 +475,13 @@ export interface StudioCustomization {
   enableInteractive: boolean;
   sectionOrder: StudioSectionKey[];
   experience3d?: Experience3DStudioConfig;
+  /** Section backdrop photos picked in Studio; empty = automatic (cover → gallery → template photo). */
+  backdrops: Partial<Record<BackdropSlotKey, StudioBackdropPhoto>>;
+  /** Smooth wheel scrolling on desktop (off = native scrolling). */
+  smoothScroll: boolean;
+  /** Soft light following the mouse on desktop. */
+  cursorGlow: boolean;
+  motionIntensity: MotionIntensityId;
 }
 
 export const DEFAULT_SECTION_ORDER: StudioSectionKey[] = [
@@ -453,6 +500,10 @@ export const DEFAULT_SECTION_ORDER: StudioSectionKey[] = [
 ];
 
 export const DEFAULT_STUDIO_CUSTOMIZATION: StudioCustomization = {
+  backdrops: {},
+  smoothScroll: true,
+  cursorGlow: true,
+  motionIntensity: "balanced",
   overlayOpacity: 0.45,
   decorationStyle: "balanced",
   shadowIntensity: "balanced",
@@ -776,6 +827,11 @@ export function parseStudioCustomization(rawJson?: string | null): StudioCustomi
         typeof parsed.enableInteractive === "boolean" ? parsed.enableInteractive : true,
       sectionOrder: fullOrder,
       experience3d: parseExperience3DConfig((parsed as { experience3d?: unknown }).experience3d),
+      backdrops: parseStudioBackdrops((parsed as { backdrops?: unknown }).backdrops),
+      smoothScroll: typeof parsed.smoothScroll === "boolean" ? parsed.smoothScroll : true,
+      cursorGlow: typeof parsed.cursorGlow === "boolean" ? parsed.cursorGlow : true,
+      motionIntensity:
+        parsed.motionIntensity === "soft" || parsed.motionIntensity === "dramatic" ? parsed.motionIntensity : "balanced",
     };
   } catch {
     return {

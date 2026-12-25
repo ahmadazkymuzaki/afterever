@@ -26,7 +26,19 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { resolveEffectiveMotionProfile } from "@/lib/invitations/motion-engine";
+import { CATEGORY_DEFAULT_MOTION_PRESET, resolveEffectiveMotionProfile } from "@/lib/invitations/motion-engine";
+import {
+  resolveBackdropPhotos,
+  resolveMotionTuning,
+} from "@/lib/motion/motion-math";
+import { buildSrcSet } from "@/lib/media/image-variants";
+import { MotionScope } from "@/components/motion/motion-scope";
+import { RevealGroup } from "@/components/motion/reveal";
+import { ParallaxImage } from "@/components/motion/parallax-image";
+import { SectionBackdrop } from "@/components/motion/section-backdrop";
+import { CursorGlow } from "@/components/motion/cursor-glow";
+import { ScrollProgressLine } from "@/components/motion/scroll-progress-line";
+import { SmoothScroll, smoothScrollTo, useSmoothScrollLock } from "@/components/motion/smooth-scroll";
 import {
   buildGoogleCalendarUrl,
   buildMapsUrl,
@@ -38,6 +50,7 @@ import {
   getQuranVerseByUrl,
 } from "@/lib/invitations/music-library";
 import type {
+  TextAnimationType,
   InvitationRenderData,
   PersonalizedGuestInfo,
   StudioCustomization,
@@ -153,6 +166,17 @@ function ClassicInvitationRenderer({
     () => resolveEffectiveMotionProfile(template, studioConfig, Boolean(osReduced)),
     [template, studioConfig, osReduced]
   );
+  const motionTuning = useMemo(
+    () =>
+      resolveMotionTuning(
+        motionProfile.presetId ?? CATEGORY_DEFAULT_MOTION_PRESET[template.categoryId],
+        studioConfig.motionIntensity,
+        { reduced: motionProfile.reduced, parallax: studioConfig.enableParallax !== false }
+      ),
+    [motionProfile.presetId, motionProfile.reduced, template.categoryId, studioConfig.enableParallax, studioConfig.motionIntensity]
+  );
+  useSmoothScrollLock(!opened);
+  useSmoothScrollLock(lightboxIdx !== null);
 
   // Lightbox keyboard & fullscreen slideshow lifecycle
   useEffect(() => {
@@ -267,6 +291,17 @@ function ClassicInvitationRenderer({
   const editorialAmbientShadow = getEditorialShadowCss(shadowMode, "ambient");
   const editorialPhotoShadow = getEditorialShadowCss(shadowMode, "photo");
   const isAdventureTemplate = template.collection === "adventure";
+  const backdrops = useMemo(
+    () =>
+      resolveBackdropPhotos({
+        custom: studioConfig.backdrops,
+        coverImageUrl: data.coverImageUrl,
+        galleryUrls: data.media.map((m) => m.url),
+        templateHeroPhotoUrl: template.heroPhotoUrl,
+        heroShowsCover: !HERO_VARIANTS_WITH_OWN_PHOTO.has(template.heroVariant ?? ""),
+      }),
+    [studioConfig.backdrops, data.coverImageUrl, data.media, template.heroPhotoUrl, template.heroVariant]
+  );
   const storyItems = useMemo(
     () =>
       (data.loveStory || "")
@@ -313,7 +348,7 @@ function ClassicInvitationRenderer({
   const navigateToSection = (sectionId: string) => {
     setActiveSection(sectionId);
     const el = containerRef.current?.querySelector(`[data-ea-section="${sectionId}"]`);
-    if (el) {
+    if (el && !(smoothScrollTo(el as HTMLElement))) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
@@ -410,6 +445,9 @@ function ClassicInvitationRenderer({
 
   const orderedSections: StudioSectionKey[] =
     studioConfig.sectionOrder.length > 0 ? studioConfig.sectionOrder : DEFAULT_SECTION_ORDER;
+  // One calm photo section mid-page: the countdown when shown, otherwise the events.
+  const middleBackdropKey: StudioSectionKey =
+    data.settings.showCountdown && targetDateIso && orderedSections.includes("countdown") ? "countdown" : "events";
 
   const isCompactMobile = viewportHint === "mobile" || viewportHint === "tablet";
 
@@ -437,9 +475,21 @@ function ClassicInvitationRenderer({
   }
 
   return (
+    <MotionScope
+      value={{
+        ready: opened,
+        reduced: motionTuning.reduced,
+        depth: motionTuning.depth,
+        revealY: motionTuning.revealY,
+        stagger: motionTuning.stagger,
+        duration: motionTuning.duration,
+        ease: motionTuning.ease,
+        scrollerRef: contained ? containerRef : undefined,
+      }}
+    >
     <div
       ref={containerRef}
-      className={`relative w-full overflow-x-hidden ${
+      className={`relative w-full overflow-x-clip ${
         isAdventureTemplate ? "ea-paper-grain" : isColorDark(bg) ? "" : "ea-paper-texture"
       } ${
         contained ? "h-full overflow-y-auto rounded-2xl" : "min-h-screen"
@@ -466,8 +516,13 @@ function ClassicInvitationRenderer({
             </button>
           </div>
         )}
+      <SmoothScroll enabled={!contained && !onlyRsvp && studioConfig.smoothScroll !== false} />
+      {opened && !contained && studioConfig.cursorGlow !== false && (
+        <CursorGlow color={primary} dark={isColorDark(bg)} className="z-[5]" />
+      )}
       {/* Opening Screen */}
       {!opened && (
+        <MotionScope value={{ ready: true }}>
         <InvitationOpeningScreen
           template={template}
           openingType={openingType}
@@ -493,6 +548,7 @@ function ClassicInvitationRenderer({
             }
           }}
         />
+        </MotionScope>
       )}
 
       {/* Ambient Atmospheric Effects */}
@@ -563,14 +619,20 @@ function ClassicInvitationRenderer({
           // 1. HERO + INTERACTIVE EXPERIENCE
           if (sectionKey === "hero") {
             return (
-              <motion.div
-                key="hero"
-                data-ea-section="hero"
-                initial={motionProfile.reduced ? false : { opacity: 0, y: 14 }}
-                animate={opened ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                transition={{ duration: motionProfile.duration, ease: motionProfile.ease }}
-              >
-                <section className="relative overflow-hidden px-4 pt-10 pb-14 sm:px-6 sm:py-16">
+              <HeroShell key="hero">
+                <section className="relative isolate overflow-hidden px-4 pt-10 pb-14 sm:px-6 sm:py-16 [&>*:not([aria-hidden])]:relative [&>*:not([aria-hidden])]:z-[1]">
+                  {!HERO_VARIANTS_WITH_OWN_PHOTO.has(template.heroVariant ?? "") && (
+                    <SectionBackdrop
+                      src={backdrops.hero?.url}
+                      bg={bg}
+                      text={text}
+                      accent={primary}
+                      dim={backdrops.hero?.dim ?? studioConfig.overlayOpacity}
+                      focus={backdrops.hero?.focus}
+                      minVeil={0.7}
+                      priority
+                    />
+                  )}
                   {template.heroVariant === "fullbleed-cinema" ? (
                     <div
                       className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl min-h-[430px] sm:min-h-[500px] flex flex-col justify-end p-6 sm:p-12"
@@ -580,14 +642,13 @@ function ClassicInvitationRenderer({
                       }}
                     >
                       {data.coverImageUrl && (
-                        <motion.img
+                        <ParallaxImage
                           src={data.coverImageUrl}
                           alt={coupleTitle}
-                          loading="eager"
-                          initial={motionProfile.reduced ? false : { scale: motionProfile.heroZoomScale }}
-                          animate={{ scale: 1 }}
-                          transition={{ duration: 1.4, ease: motionProfile.ease }}
-                          className="absolute inset-0 h-full w-full object-cover"
+                          className="!absolute inset-0"
+                          sizes="(min-width: 1024px) 1024px, 100vw"
+                          priority
+                          reveal
                         />
                       )}
                       <div
@@ -648,7 +709,9 @@ function ClassicInvitationRenderer({
                         style={{ borderColor: hexWithAlpha(primary, 0.4) }}
                       >
                         {data.coverImageUrl ? (
-                          <img src={data.coverImageUrl} alt={coupleTitle} className="h-full w-full object-cover" />
+                          (
+                            <ParallaxImage src={data.coverImageUrl} alt={coupleTitle} className="h-full w-full" sizes="(min-width: 768px) 448px, 90vw" priority />
+                          )
                         ) : (
                           <div className="flex h-full items-center justify-center text-4xl" style={{ fontFamily: headingFont }}>
                             {shortInitials}
@@ -691,7 +754,7 @@ function ClassicInvitationRenderer({
                           className="mx-auto mt-6 h-60 w-48 sm:h-72 sm:w-60 overflow-hidden rounded-t-full border-2 shadow-lg"
                           style={{ borderColor: hexWithAlpha(primary, 0.65) }}
                         >
-                          <img src={data.coverImageUrl} alt={coupleTitle} className="h-full w-full object-cover" />
+                          <ParallaxImage src={data.coverImageUrl!} alt={coupleTitle} className="h-full w-full" sizes="(min-width: 768px) 560px, 92vw" priority />
                         </div>
                       )}
                       {primaryDateText && <p className="mt-5 text-sm sm:text-base opacity-85">{primaryDateText}</p>}
@@ -709,7 +772,7 @@ function ClassicInvitationRenderer({
                       <div className="grid items-center gap-8 md:grid-cols-[0.95fr_1.05fr]">
                         <div className="border-4 p-2.5 shadow-inner" style={{ borderColor: hexWithAlpha(primary, 0.55) }}>
                           {data.coverImageUrl ? (
-                            <img src={data.coverImageUrl} alt={coupleTitle} className="aspect-[3/4] w-full object-cover" />
+                            <ParallaxImage src={data.coverImageUrl!} alt={coupleTitle} className="aspect-[3/4] w-full" sizes="(min-width: 768px) 560px, 92vw" priority />
                           ) : (
                             <div className="flex aspect-[3/4] items-center justify-center text-4xl" style={{ fontFamily: headingFont }}>
                               {shortInitials}
@@ -759,7 +822,7 @@ function ClassicInvitationRenderer({
                       </div>
                       {data.coverImageUrl && (
                         <div className="mt-6 overflow-hidden rounded-2xl border" style={{ borderColor: hexWithAlpha(primary, 0.35) }}>
-                          <img src={data.coverImageUrl} alt={coupleTitle} className="h-64 w-full object-cover" />
+                          <ParallaxImage src={data.coverImageUrl!} alt={coupleTitle} className="h-64 w-full" sizes="(min-width: 768px) 560px, 92vw" priority />
                         </div>
                       )}
                       {primaryDateText && <p className="mt-4 text-sm font-medium opacity-85">{primaryDateText}</p>}
@@ -774,7 +837,7 @@ function ClassicInvitationRenderer({
                     >
                       {data.coverImageUrl && (
                         <div className="mx-auto mb-6 h-52 w-52 sm:h-64 sm:w-64 overflow-hidden rounded-full border-4 shadow-xl" style={{ borderColor: hexWithAlpha(primary, 0.5) }}>
-                          <img src={data.coverImageUrl} alt={coupleTitle} className="h-full w-full object-cover" />
+                          <ParallaxImage src={data.coverImageUrl!} alt={coupleTitle} className="h-full w-full" sizes="(min-width: 768px) 560px, 92vw" priority />
                         </div>
                       )}
                       <p className="text-xs font-semibold uppercase tracking-[0.26em]" style={{ color: primary }}>
@@ -794,13 +857,17 @@ function ClassicInvitationRenderer({
                         border: `1px solid ${hexWithAlpha(primary, 0.22)}`,
                       }}
                     >
-                      {(data.coverImageUrl || template.heroPhotoUrl) && (
-                        <img
-                          src={data.coverImageUrl || template.heroPhotoUrl}
-                          alt={coupleTitle}
-                          className="absolute inset-0 h-full w-full object-cover"
-                        />
-                      )}
+                      {(data.coverImageUrl || template.heroPhotoUrl) &&
+                        ((
+                          <ParallaxImage
+                            src={(data.coverImageUrl || template.heroPhotoUrl)!}
+                            alt={coupleTitle}
+                            className="!absolute inset-0"
+                            sizes="(min-width: 1024px) 1024px, 100vw"
+                            priority
+                            reveal
+                          />
+                        ))}
                       <div
                         className="absolute inset-0"
                         style={{
@@ -811,9 +878,14 @@ function ClassicInvitationRenderer({
                         <p className="text-[11px] font-semibold uppercase tracking-[0.28em]" style={{ color: primary }}>
                           {template.destinationMeta?.region || data.headline || "A Journey of Two Hearts"}
                         </p>
-                        <h1 className="mt-2 text-3xl sm:text-5xl lg:text-6xl font-semibold leading-tight" style={{ fontFamily: headingFont }}>
-                          {coupleTitle}
-                        </h1>
+                        <AnimatedHeading
+                          as="h1"
+                                    text={coupleTitle}
+                          mode={motionProfile.heroTextAnimation}
+                          reduced={motionProfile.reduced}
+                          className="mt-2 text-3xl sm:text-5xl lg:text-6xl font-semibold leading-tight"
+                          style={{ fontFamily: headingFont }}
+                        />
                         <div className="mt-4 flex flex-wrap items-center gap-3 text-xs sm:text-sm opacity-90">
                           {primaryDateText && <span>{primaryDateText}</span>}
                           {template.destinationMeta?.elevationOrFeature && (
@@ -837,7 +909,7 @@ function ClassicInvitationRenderer({
                         style={{ boxShadow: editorialPhotoShadow, border: `1px solid ${hexWithAlpha(primary, 0.2)}` }}
                       >
                         {(data.coverImageUrl || template.heroPhotoUrl) && (
-                          <img src={data.coverImageUrl || template.heroPhotoUrl} alt={coupleTitle} className="h-full w-full object-cover" />
+                          <ParallaxImage src={(data.coverImageUrl || template.heroPhotoUrl)!} alt={coupleTitle} className="h-full w-full" sizes="(min-width: 768px) 560px, 92vw" priority />
                         )}
                       </div>
                       <div
@@ -872,7 +944,7 @@ function ClassicInvitationRenderer({
                       }}
                     >
                       {(data.coverImageUrl || template.heroPhotoUrl) && (
-                        <img src={data.coverImageUrl || template.heroPhotoUrl} alt={coupleTitle} className="absolute inset-0 h-full w-full object-cover" />
+                        <ParallaxImage src={(data.coverImageUrl || template.heroPhotoUrl)!} alt={coupleTitle} className="!absolute inset-0" sizes="(min-width: 768px) 560px, 92vw" priority reveal />
                       )}
                       <div
                         className="absolute inset-0"
@@ -906,7 +978,7 @@ function ClassicInvitationRenderer({
                       <div className="grid gap-8 md:grid-cols-[1.05fr_1fr] items-center">
                         <div className="rounded-2xl p-2.5" style={{ backgroundColor: bg, boxShadow: editorialPhotoShadow }}>
                           {(data.coverImageUrl || template.heroPhotoUrl) && (
-                            <img src={data.coverImageUrl || template.heroPhotoUrl} alt={coupleTitle} className="aspect-[4/3] w-full rounded-xl object-cover" />
+                            <ParallaxImage src={(data.coverImageUrl || template.heroPhotoUrl)!} alt={coupleTitle} className="aspect-[4/3] w-full rounded-xl" sizes="(min-width: 768px) 560px, 92vw" priority />
                           )}
                           <div className="mt-2 flex items-center justify-between px-1 text-[10px] opacity-70">
                             <span>{template.destinationMeta?.elevationOrFeature || template.name}</span>
@@ -937,7 +1009,7 @@ function ClassicInvitationRenderer({
                           style={{ boxShadow: editorialPhotoShadow, border: `1px solid ${hexWithAlpha(primary, 0.2)}` }}
                         >
                           {(data.coverImageUrl || template.heroPhotoUrl) && (
-                            <img src={data.coverImageUrl || template.heroPhotoUrl} alt={coupleTitle} className="h-full w-full object-cover" />
+                            <ParallaxImage src={(data.coverImageUrl || template.heroPhotoUrl)!} alt={coupleTitle} className="h-full w-full" sizes="(min-width: 768px) 560px, 92vw" priority />
                           )}
                         </div>
                         <div
@@ -986,7 +1058,7 @@ function ClassicInvitationRenderer({
                           style={{ boxShadow: editorialPhotoShadow, border: `1px solid ${hexWithAlpha(primary, 0.28)}` }}
                         >
                           {(data.coverImageUrl || template.heroPhotoUrl) && (
-                            <img src={data.coverImageUrl || template.heroPhotoUrl} alt={coupleTitle} className="h-full w-full object-cover" />
+                            <ParallaxImage src={(data.coverImageUrl || template.heroPhotoUrl)!} alt={coupleTitle} className="h-full w-full" sizes="(min-width: 768px) 560px, 92vw" priority />
                           )}
                         </div>
                       </div>
@@ -1022,20 +1094,23 @@ function ClassicInvitationRenderer({
                           className="mx-auto mb-6 h-56 w-44 sm:h-72 sm:w-56 overflow-hidden rounded-t-full rounded-b-2xl border-2 shadow-lg"
                           style={{ borderColor: hexWithAlpha(primary, 0.5) }}
                         >
-                          <img
-                            src={data.coverImageUrl}
-                            alt={coupleTitle}
-                            className="h-full w-full object-cover"
-                          />
+                          {(
+                            <ParallaxImage src={data.coverImageUrl} alt={coupleTitle} className="h-full w-full" sizes="224px" priority />
+                          )}
                         </div>
                       )}
 
                       <p className="text-xs font-semibold uppercase tracking-[0.26em]" style={{ color: primary }}>
                         {data.headline || "The Wedding Of"}
                       </p>
-                      <h1 className="mt-2 text-3xl sm:text-5xl font-semibold leading-tight" style={{ fontFamily: headingFont }}>
-                        {coupleTitle}
-                      </h1>
+                      <AnimatedHeading
+                          as="h1"
+                                text={coupleTitle}
+                        mode={motionProfile.heroTextAnimation}
+                        reduced={motionProfile.reduced}
+                        className="mt-2 text-3xl sm:text-5xl font-semibold leading-tight"
+                        style={{ fontFamily: headingFont }}
+                      />
                       {primaryDateText && (
                         <p className="mt-3 text-sm sm:text-base opacity-85">{primaryDateText}</p>
                       )}
@@ -1062,7 +1137,7 @@ function ClassicInvitationRenderer({
                   studioConfig={studioConfig}
                   onNavigateSection={navigateToSection}
                 />
-              </motion.div>
+              </HeroShell>
             );
           }
 
@@ -1256,12 +1331,15 @@ function ClassicInvitationRenderer({
                 <div
                   className={
                     motionProfile.storyStyle === "editorial"
-                      ? "relative space-y-6 pl-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-px before:bg-current before:opacity-20"
+                      ? "relative space-y-6 pl-6"
                       : motionProfile.storyStyle === "polaroid"
                         ? "grid gap-5 sm:grid-cols-2"
                         : "space-y-4"
                   }
                 >
+                  {motionProfile.storyStyle === "editorial" && (
+                    <ScrollProgressLine color={text} trackOpacity={0.12} className="absolute left-2 top-2 bottom-2 w-px" />
+                  )}
                   {storyItems.map((story, idx) => {
                     const match = story.match(/^([^(—–-]+?)\s*(?:\(([^)]+)\))?\s*[—–-]\s*(.+)$/);
                     const chapterTitle = match?.[1]?.trim() || `Babak #${idx + 1}`;
@@ -1348,6 +1426,7 @@ function ClassicInvitationRenderer({
             return (
               <MotionSection
                 key="countdown"
+                backdrop={middleBackdropKey === "countdown" ? { src: backdrops.middle?.url, bg, text, accent: primary, dim: backdrops.middle?.dim ?? studioConfig.overlayOpacity, focus: backdrops.middle?.focus } : null}
                 reveal={motionProfile.sectionRevealMap.countdown}
                 profile={motionProfile}
                 className="mx-auto max-w-3xl px-4 py-10 text-center"
@@ -1411,6 +1490,7 @@ function ClassicInvitationRenderer({
             return (
               <MotionSection
                 key="events"
+                backdrop={middleBackdropKey === "events" ? { src: backdrops.middle?.url, bg, text, accent: primary, dim: backdrops.middle?.dim ?? studioConfig.overlayOpacity, focus: backdrops.middle?.focus } : null}
                 data-ea-section="events"
                 reveal={motionProfile.sectionRevealMap.events}
                 profile={motionProfile}
@@ -1641,6 +1721,7 @@ function ClassicInvitationRenderer({
                         reduced={motionProfile.reduced}
                         delay={Math.min(idx * 0.06, 0.36)}
                         className="h-full w-full"
+                        sizes="(min-width: 768px) 320px, 50vw"
                       />
                       {m.caption && (
                         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-3 text-left opacity-0 group-hover:opacity-100 transition-opacity">
@@ -2006,6 +2087,7 @@ function ClassicInvitationRenderer({
             return (
               <MotionSection
                 key="closing"
+                backdrop={{ src: backdrops.closing?.url, bg, text, accent: primary, dim: backdrops.closing?.dim ?? studioConfig.overlayOpacity, focus: backdrops.closing?.focus }}
                 reveal={motionProfile.sectionRevealMap.closing}
                 profile={motionProfile}
                 className="mx-auto max-w-3xl px-4 py-14 text-center"
@@ -2181,6 +2263,8 @@ function ClassicInvitationRenderer({
             >
               <img
                 src={data.media[lightboxIdx]!.url}
+                srcSet={buildSrcSet(data.media[lightboxIdx]!.url)}
+                sizes="(min-width: 768px) 768px, 100vw"
                 alt={data.media[lightboxIdx]!.caption || "Galeri"}
                 className="max-h-[75vh] w-auto mx-auto rounded-2xl object-contain"
               />
@@ -2195,5 +2279,19 @@ function ClassicInvitationRenderer({
         )}
       </AnimatePresence>
     </div>
+    </MotionScope>
+  );
+}
+
+
+/** Hero variants whose frame is already a full photo; they get no extra backdrop. */
+const HERO_VARIANTS_WITH_OWN_PHOTO = new Set(["fullbleed-cinema", "cinematic-landscape", "magazine-cover"]);
+
+/** Hero wrapper: stages label → title → text → button once the invitation is opened. */
+function HeroShell({ children }: { children: React.ReactNode }) {
+  return (
+    <RevealGroup auto data-ea-section="hero">
+      {children}
+    </RevealGroup>
   );
 }

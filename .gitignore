@@ -30,3 +30,5 @@ Thumbs.db
 /10
 *.tsbuildinfo
 /.claude/
+/.next-dev/
+/.next-test/

@@ -228,6 +228,10 @@ export function getDemoInvitationData(template: TemplateDefinition): {
   };
 
   const studioConfig: StudioCustomization = {
+    backdrops: {},
+    smoothScroll: true,
+    cursorGlow: true,
+    motionIntensity: "balanced",
     secondaryColor: template.palette.secondary,
     textColor: template.palette.text,
     buttonColor: template.palette.buttonBg,

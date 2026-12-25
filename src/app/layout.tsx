@@ -133,10 +133,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
+    <html suppressHydrationWarning
       lang="id"
       className={`${cormorant.variable} ${jakarta.variable} ${playfair.variable} ${cinzel.variable} ${greatVibes.variable} ${spaceGrotesk.variable} ${lora.variable} ${dmSans.variable} ${bodoni.variable} ${manrope.variable} ${montserrat.variable} ${lato.variable} ${allura.variable}`}
     >
+      <head>
+        {/* Lets staged reveals hide content before first paint; CSS reveals it anyway after 2.5s if JS never runs. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('rv-js')" }} />
+      </head>
       <body className="min-h-screen bg-[#FAF8F5] text-[#1F2421] antialiased">
         {children}
         <Toaster

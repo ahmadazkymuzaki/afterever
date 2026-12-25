@@ -104,7 +104,7 @@ export function DemoPageClient({
               className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium hover:bg-white/15"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Katalog 50 Template</span>
+              <span className="hidden sm:inline">Katalog Template</span>
               <span className="sm:hidden">Katalog</span>
             </Link>
 

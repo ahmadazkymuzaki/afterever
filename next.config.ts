@@ -45,6 +45,8 @@ const fileSandboxHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Lets a second dev server run beside `next start` without clobbering `.next` (NEXT_DIST_DIR=.next-dev).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   transpilePackages: ["three"],
   images: {
     unoptimized: true,

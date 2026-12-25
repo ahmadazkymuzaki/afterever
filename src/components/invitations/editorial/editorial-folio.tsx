@@ -27,6 +27,8 @@ import {
   resolveFontFamilyCss,
 } from "@/lib/invitations/types";
 import { InvitationMusicPlayer } from "../invitation-music-player";
+import { SmoothScroll, useSmoothScrollLock } from "@/components/motion/smooth-scroll";
+import { CursorGlow } from "@/components/motion/cursor-glow";
 import { copyText, useCountdown, useRsvp, type RsvpStatus, type Wish } from "../shared/use-invitation-core";
 import { FolioCover } from "./folio-cover";
 import { FolioLightbox } from "./folio-lightbox";
@@ -148,6 +150,8 @@ export function EditorialFolio({
   const toastTimer = useRef<number | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
+  useSmoothScrollLock(!opened);
+  useSmoothScrollLock(lightboxIdx !== null);
   const [frameH, setFrameH] = useState<number | null>(null);
 
   const notify = (msg: string) => {
@@ -377,6 +381,10 @@ export function EditorialFolio({
         className={`relative w-full @container ${contained ? "h-full overflow-hidden rounded-2xl" : "min-h-screen"}`}
         style={{ backgroundColor: tokens.paper, color: tokens.ink, fontFamily: tokens.bodyFont }}
       >
+        <SmoothScroll enabled={!contained && !onlyRsvp && studioConfig.smoothScroll !== false} />
+        {opened && !contained && studioConfig.cursorGlow !== false && (
+          <CursorGlow color={tokens.accent} dark={tokens.isDark} strength={0.14} className="z-[55]" />
+        )}
         <div
           ref={scrollerRef}
           className={contained ? "h-full overflow-y-auto overflow-x-hidden overscroll-contain" : "overflow-x-clip"}

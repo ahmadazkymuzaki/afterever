@@ -179,11 +179,14 @@ async function runTests() {
   try {
     await waitForServer(`${BASE_URL}/`);
 
-    // 4a. /templates returns 200 and advertises 120 templates
+    // 4a. /templates returns 200 and advertises the registry's template count (never a hard-coded number)
     const templatesRes = await fetch(`${BASE_URL}/templates`);
     assert.equal(templatesRes.status, 200);
     const templatesHtml = await templatesRes.text();
-    assert.ok(templatesHtml.includes("120 Template"), "Gallery /templates harus menampilkan 120 Template");
+    assert.ok(
+      templatesHtml.includes(`${INVITATION_TEMPLATES.length} Template`),
+      `Gallery /templates harus menampilkan ${INVITATION_TEMPLATES.length} Template`
+    );
 
     // 4b. ALL 100 /demo/[code] pages return 200 cleanly (in batches of 10)
     for (let i = 0; i < INVITATION_TEMPLATES.length; i += 10) {

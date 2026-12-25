@@ -1,6 +1,7 @@
 import { requireWorkspacePage } from "@/lib/auth";
 import { getWorkspaceEntitlements } from "@/lib/entitlements";
 import { ensureAll50TemplatesInDb } from "@/lib/invitations/sync-templates";
+import { INVITATION_TEMPLATES } from "@/lib/invitations/templates-registry";
 import { parseStudioCustomization } from "@/lib/invitations/types";
 import { prisma } from "@/lib/prisma";
 import { getPublicPlatformSettings } from "@/lib/settings/service";
@@ -57,7 +58,7 @@ export default async function InvitationsPage({
     <div>
       <PageHeader
         title="Undangan Digital, Creative Studio & Distribusi"
-        description="Pilih dari 50 template interaktif, desain dengan EverAfter Creative Studio, kelola galeri prewedding, serta bagikan link personal via WhatsApp."
+        description={`Pilih dari ${INVITATION_TEMPLATES.length} template interaktif, desain dengan EverAfter Creative Studio, kelola galeri prewedding, serta bagikan link personal via WhatsApp.`}
       />
       <InvitationsClient
         initialInvitation={{

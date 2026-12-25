@@ -119,10 +119,10 @@ export function TemplateGalleryClient() {
       <div className="mx-auto max-w-3xl text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF1EC] px-3.5 py-1 text-xs font-semibold text-[#476251]">
           <Sparkles className="h-3.5 w-3.5" />
-          121 Template Undangan Digital &bull; 22 Kategori &bull; Termasuk 3D Mansion &amp; Adventure
+          {INVITATION_TEMPLATES.length} Template Undangan Digital &bull; {TEMPLATE_CATEGORIES.length} Kategori &bull; Termasuk 3D Mansion &amp; Adventure
         </span>
         <h1 className="mt-4 font-display text-4xl font-semibold text-[#1F2421] sm:text-5xl">
-          Galeri 121 Template Undangan EverAfter
+          Galeri {INVITATION_TEMPLATES.length} Template Undangan EverAfter
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-[#647068] sm:text-base">
           Koleksi lengkap 100 desain klasik-luxury, 20 koleksi Adventure &amp; Nature Nusantara, serta
@@ -136,7 +136,7 @@ export function TemplateGalleryClient() {
         <div className="mb-3 flex flex-wrap gap-1.5">
           {(
             [
-              { id: "ALL", label: "Semua 121 Template" },
+              { id: "ALL", label: `Semua ${INVITATION_TEMPLATES.length} Template` },
               { id: "IMMERSIVE_3D", label: "3D World Mansion (1)" },
               { id: "ADVENTURE", label: "Adventure & Nature (20)" },
               { id: "NEW", label: "Koleksi Terbaru (71)" },

@@ -159,7 +159,10 @@ async function runTests() {
     const galleryRes = await fetch(`${BASE_URL}/templates`);
     assert.equal(galleryRes.status, 200);
     const galleryHtml = await galleryRes.text();
-    assert.ok(galleryHtml.includes("120 Template"), "Gallery /templates harus memuat 120 Template");
+    assert.ok(
+      galleryHtml.includes(`${INVITATION_TEMPLATES.length} Template`),
+      `Gallery /templates harus memuat ${INVITATION_TEMPLATES.length} Template`
+    );
     assert.ok(galleryHtml.includes("Adventure &amp; Nature") || galleryHtml.includes("Adventure & Nature"));
 
     for (let i = 0; i < ADVENTURE_20_TEMPLATES.length; i += 5) {

@@ -1,3 +1,4 @@
+import { IMAGE_VARIANT_WIDTHS, variantStorageKey } from "@/lib/media/image-variants";
 import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
@@ -287,6 +288,13 @@ export class LocalStorageProvider implements StorageProvider {
     return fs.readFile(targetPath);
   }
 
+  /** Writes a derived file (e.g. a resized variant) at an exact key inside the storage root. */
+  async writeAt(storageKey: string, buffer: Buffer): Promise<void> {
+    const targetPath = this.resolveSafePath(storageKey);
+    await fs.mkdir(path.dirname(targetPath), { recursive: true });
+    await fs.writeFile(targetPath, buffer);
+  }
+
   async delete(storageKey: string): Promise<void> {
     const targetPath = this.resolveSafePath(storageKey);
     await fs.unlink(targetPath).catch(() => {});
@@ -321,6 +329,8 @@ export async function deleteStoredFileByUrl(
 
   await prisma.storedFile.delete({ where: { id: stored.id } }).catch(() => {});
   await storageProvider.delete(stored.storageKey);
+  // Resized WebP variants generated for /api/public-media/<id>?w=…
+  await Promise.all(IMAGE_VARIANT_WIDTHS.map((w) => storageProvider.delete(variantStorageKey(stored.storageKey, w))));
   return true;
 }
 

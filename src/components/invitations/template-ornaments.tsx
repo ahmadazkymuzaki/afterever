@@ -1,6 +1,6 @@
 "use client";
 
-import type { DecorationLevel, OrnamentPackId } from "@/lib/invitations/types";
+import { hexWithAlpha, type DecorationLevel, type OrnamentPackId } from "@/lib/invitations/types";
 
 interface OrnamentProps {
   pack: OrnamentPackId;
@@ -335,15 +335,17 @@ export function AmbientParticles({
         aria-hidden="true"
         className={`${posClass} inset-0 pointer-events-none overflow-hidden z-0`}
       >
+        {/* Soft radial gradients instead of animated blur filters: same haze, a fraction of the paint cost. */}
         <div
-          className={`${effect === "mist" ? "ea-animate-mist" : "ea-animate-cloud-slow"} absolute -top-20 -left-16 h-64 w-96 rounded-full blur-3xl`}
-          style={{ backgroundColor: color, opacity: effect === "mist" ? 0.08 : 0.06 }}
+          className={`${effect === "mist" ? "ea-animate-mist" : "ea-animate-cloud-slow"} absolute -top-32 -left-28 h-[26rem] w-[36rem] rounded-full`}
+          style={{
+            backgroundImage: `radial-gradient(closest-side, ${hexWithAlpha(color, effect === "mist" ? 0.1 : 0.07)}, transparent)`,
+          }}
         />
         <div
-          className={`${effect === "mist" ? "ea-animate-mist" : "ea-animate-cloud-mid"} absolute top-1/3 -right-16 h-72 w-96 rounded-full blur-3xl`}
+          className={`${effect === "mist" ? "ea-animate-mist" : "ea-animate-cloud-mid"} absolute top-1/3 -right-28 h-[28rem] w-[36rem] rounded-full`}
           style={{
-            backgroundColor: color,
-            opacity: effect === "mist" ? 0.07 : 0.05,
+            backgroundImage: `radial-gradient(closest-side, ${hexWithAlpha(color, effect === "mist" ? 0.09 : 0.06)}, transparent)`,
             animationDelay: "3s",
           }}
         />
@@ -358,12 +360,12 @@ export function AmbientParticles({
         className={`${posClass} inset-0 pointer-events-none overflow-hidden z-0`}
       >
         <div
-          className="ea-animate-aurora absolute -top-24 left-1/4 h-72 w-72 rounded-full blur-3xl"
-          style={{ backgroundColor: color, opacity: 0.14 }}
+          className="ea-animate-aurora absolute -top-40 left-[18%] h-[28rem] w-[28rem] rounded-full"
+          style={{ backgroundImage: `radial-gradient(closest-side, ${hexWithAlpha(color, 0.14)}, transparent)` }}
         />
         <div
-          className="ea-animate-aurora absolute top-1/3 right-1/6 h-80 w-80 rounded-full blur-3xl"
-          style={{ backgroundColor: color, opacity: 0.1, animationDelay: "2.5s" }}
+          className="ea-animate-aurora absolute top-[28%] right-[10%] h-[30rem] w-[30rem] rounded-full"
+          style={{ backgroundImage: `radial-gradient(closest-side, ${hexWithAlpha(color, 0.11)}, transparent)`, animationDelay: "2.5s" }}
         />
       </div>
     );

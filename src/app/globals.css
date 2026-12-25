@@ -203,11 +203,11 @@
 @keyframes ea-mist-drift {
   0%, 100% {
     transform: translate3d(-2%, 0, 0) scale(1);
-    opacity: 0.34;
+    opacity: 0.75;
   }
   50% {
     transform: translate3d(2.5%, -1.5%, 0) scale(1.04);
-    opacity: 0.56;
+    opacity: 1;
   }
 }
 
@@ -398,5 +398,102 @@
 @media (prefers-reduced-motion: reduce) {
   .ea-sway {
     animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Shared motion system (src/components/motion)
+   ========================================================================== */
+
+/* Lenis smooth scroll (wheel/trackpad only). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Staged reveal. Hidden states only exist once JS is present (`rv-js` set by an inline script). */
+.rv-js:not(.rv-live) [data-rv]:not([data-rv-state]) {
+  opacity: 0;
+  animation: rv-failsafe 0.01s linear 2.5s forwards;
+}
+@keyframes rv-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+[data-rv-state="hidden"] {
+  opacity: 0;
+  transform: translate3d(0, var(--rv-y, 24px), 0);
+}
+[data-rv-state="hidden"][data-rv="fade"] {
+  transform: translate3d(0, calc(var(--rv-y, 24px) * 0.35), 0);
+}
+[data-rv-state="hidden"][data-rv="side"] {
+  transform: translate3d(calc(var(--rv-y, 24px) * -1), 0, 0);
+}
+[data-rv-state="hidden"][data-rv="scale"] {
+  transform: scale(0.965);
+}
+[data-rv-state="hidden"][data-rv="word"],
+[data-rv-state="hidden"][data-rv="char"] {
+  transform: translate3d(0, 0.42em, 0);
+}
+[data-rv-state="hidden"][data-rv="line"] {
+  transform: translate3d(0, 105%, 0);
+}
+[data-rv-state="hidden"][data-rv="image"] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(10% 6% 10% 6% round 18px);
+}
+[data-rv-state="hidden"][data-rv="image"] img {
+  transform: scale(1.08);
+}
+[data-rv-state="shown"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity var(--rv-dur, 0.8s) var(--rv-ease, ease) var(--rv-delay, 0s),
+    transform var(--rv-dur, 0.8s) var(--rv-ease, ease) var(--rv-delay, 0s),
+    clip-path calc(var(--rv-dur, 0.8s) * 1.3) var(--rv-ease, ease) var(--rv-delay, 0s);
+  will-change: opacity, transform;
+}
+[data-rv-state="shown"][data-rv="image"] {
+  clip-path: inset(0% 0% 0% 0% round 0px);
+}
+[data-rv-state="shown"][data-rv="image"] img {
+  transform: scale(1);
+  transition: transform calc(var(--rv-dur, 0.8s) * 1.5) var(--rv-ease, ease) var(--rv-delay, 0s);
+}
+[data-rv="word"],
+[data-rv="char"] {
+  display: inline-block;
+}
+/* Rising lines: the mask is padded (and pulled back with negative margins) so descenders and
+   script swashes are never cut. */
+.rv-line-mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.12em 0.45em 0.3em;
+  margin: -0.12em -0.45em -0.3em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-rv],
+  [data-rv] img {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

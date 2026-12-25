@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { FileUploadField } from "@/components/ui/file-upload";
+import { StudioMotionPanel } from "@/components/app/studio-motion-panel";
 import { MusicSelector } from "@/components/app/music-selector";
 import { InvitationRenderer } from "@/components/invitations/invitation-renderer";
 import { Button } from "@/components/ui/button";
@@ -833,6 +834,15 @@ export function CreativeStudio({
                   </div>
                 </div>
               </div>
+
+              <StudioMotionPanel
+                studioConfig={studioConfig}
+                candidatePhotos={[
+                  ...(renderData.coverImageUrl ? [renderData.coverImageUrl] : []),
+                  ...renderData.media.map((m) => m.url),
+                ]}
+                onChange={(next) => commitChange({ studioConfig: next })}
+              />
 
               <div className="space-y-1.5">
                 <div className="flex justify-between">
