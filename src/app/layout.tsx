@@ -1,136 +1,172 @@
 import type { Metadata } from "next";
-import {
-  Alegreya,
-  Allura,
-  Archivo_Narrow,
-  Bodoni_Moda,
-  Cinzel,
-  Cormorant_Garamond,
-  DM_Sans,
-  Forum,
-  Great_Vibes,
-  Lato,
-  Lora,
-  Manrope,
-  Montserrat,
-  Playfair_Display,
-  Plus_Jakarta_Sans,
-  Space_Grotesk,
-} from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Fonts are bundled in ./fonts (latin subset, SIL Open Font License, from Google Fonts) so that
+// `next build` never has to reach fonts.googleapis.com; some servers cannot.
+const cormorant = localFont({
+  src: [
+    { path: "./fonts/cormorant-garamond-400-700.woff2", weight: "400 700", style: "normal" },
+  ],
   variable: "--font-serif",
   display: "swap",
+  fallback: ["Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const jakarta = localFont({
+  src: [
+    { path: "./fonts/plus-jakarta-sans-400-700.woff2", weight: "400 700", style: "normal" },
+  ],
   variable: "--font-sans",
   display: "swap",
+  fallback: ["Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
 });
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const playfair = localFont({
+  src: [
+    { path: "./fonts/playfair-display-400-700.woff2", weight: "400 700", style: "normal" },
+  ],
   variable: "--font-playfair",
   display: "swap",
+  fallback: ["Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const cinzel = localFont({
+  src: [
+    { path: "./fonts/cinzel-400-700.woff2", weight: "400 700", style: "normal" },
+  ],
   variable: "--font-cinzel",
   display: "swap",
+  fallback: ["Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
-const greatVibes = Great_Vibes({
-  subsets: ["latin"],
-  weight: ["400"],
+const greatVibes = localFont({
+  src: [
+    { path: "./fonts/great-vibes-400.woff2", weight: "400", style: "normal" },
+  ],
   variable: "--font-script",
   display: "swap",
+  fallback: ["Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const spaceGrotesk = localFont({
+  src: [
+    { path: "./fonts/space-grotesk-400-700.woff2", weight: "400 700", style: "normal" },
+  ],
   variable: "--font-grotesk",
   display: "swap",
+  fallback: ["Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
 });
 
-const lora = Lora({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const lora = localFont({
+  src: [
+    { path: "./fonts/lora-400-700.woff2", weight: "400 700", style: "normal" },
+  ],
   variable: "--font-lora",
   display: "swap",
+  fallback: ["Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const dmSans = localFont({
+  src: [
+    { path: "./fonts/dm-sans-400-700.woff2", weight: "400 700", style: "normal" },
+  ],
   variable: "--font-dmsans",
   display: "swap",
+  fallback: ["Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
 });
 
-const bodoni = Bodoni_Moda({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const bodoni = localFont({
+  src: [
+    { path: "./fonts/bodoni-moda-400-700.woff2", weight: "400 700", style: "normal" },
+  ],
   variable: "--font-bodoni",
   display: "swap",
+  fallback: ["Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const manrope = localFont({
+  src: [
+    { path: "./fonts/manrope-400-700.woff2", weight: "400 700", style: "normal" },
+  ],
   variable: "--font-manrope",
   display: "swap",
+  fallback: ["Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
 });
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const montserrat = localFont({
+  src: [
+    { path: "./fonts/montserrat-400-700.woff2", weight: "400 700", style: "normal" },
+  ],
   variable: "--font-montserrat",
   display: "swap",
+  fallback: ["Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
 });
 
-const lato = Lato({
-  subsets: ["latin"],
-  weight: ["400", "700"],
+const lato = localFont({
+  src: [
+    { path: "./fonts/lato-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/lato-700.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-lato",
   display: "swap",
+  fallback: ["Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
 });
 
-const allura = Allura({
-  subsets: ["latin"],
-  weight: ["400"],
+const allura = localFont({
+  src: [
+    { path: "./fonts/allura-400.woff2", weight: "400", style: "normal" },
+  ],
   variable: "--font-allura",
   display: "swap",
+  fallback: ["Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   preload: false,
 });
 
-const forum = Forum({
-  subsets: ["latin"],
-  weight: ["400"],
+const forum = localFont({
+  src: [
+    { path: "./fonts/forum-400.woff2", weight: "400", style: "normal" },
+  ],
   variable: "--font-forum",
   display: "swap",
+  fallback: ["Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   preload: false,
 });
 
-const archivoNarrow = Archivo_Narrow({
-  subsets: ["latin"],
+const archivoNarrow = localFont({
+  src: [
+    { path: "./fonts/archivo-narrow-400-700.woff2", weight: "400 700", style: "normal" },
+  ],
   variable: "--font-archivo-narrow",
   display: "swap",
+  fallback: ["Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
   preload: false,
 });
 
-const alegreya = Alegreya({
-  subsets: ["latin"],
+const alegreya = localFont({
+  src: [
+    { path: "./fonts/alegreya-400-900.woff2", weight: "400 900", style: "normal" },
+  ],
   variable: "--font-alegreya",
   display: "swap",
+  fallback: ["Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   preload: false,
 });
 
