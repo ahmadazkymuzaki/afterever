@@ -5,6 +5,7 @@ import type { TemplateDefinition } from "@/lib/invitations/types";
 import { hexWithAlpha, resolveFontFamilyCss } from "@/lib/invitations/types";
 import { OPENING_LABELS } from "@/lib/invitations/templates-registry";
 import { CornerOrnament } from "./template-ornaments";
+import { Kayon } from "./wayang/wayang-art";
 
 interface TemplateThumbnailProps {
   template: TemplateDefinition;
@@ -26,6 +27,47 @@ export function TemplateThumbnail({ template, className = "" }: TemplateThumbnai
       : categoryId === "luxury-elegant" || categoryId === "ultra-luxury-royal"
         ? "/demo/garden-venue.jpg"
         : "/demo/bride-portrait.jpg");
+
+  if (template.renderEngine === "wayang-kelir") {
+    return (
+      <div
+        className={`relative aspect-[4/3] w-full select-none overflow-hidden ${className}`}
+        style={{ background: "radial-gradient(circle at 34% 40%, #FCE6B6, #F0CB8E 48%, #D2924C)", color: palette.text }}
+      >
+        <Kayon className="absolute -bottom-[7%] left-[7%] h-[101%] w-auto" />
+        <p className="absolute right-[6%] top-[24%] text-right text-[1.7rem] leading-[0.95]" style={{ fontFamily: headingFont }}>
+          Aditya
+          <br />
+          <span style={{ color: palette.primary }}>dan</span>
+          <br />
+          Sekar
+        </p>
+        <div
+          className="absolute inset-x-0 bottom-0 h-[9%]"
+          style={{ background: "linear-gradient(180deg, #8C8A4A, #474B20 60%, #2C3013)", borderTop: `2px solid ${palette.text}` }}
+        />
+      </div>
+    );
+  }
+
+  if (template.renderEngine === "majalah-sah") {
+    return (
+      <div className={`relative aspect-[4/3] w-full select-none overflow-hidden ${className}`} style={{ background: palette.primary, color: "#FFFFFF" }}>
+        <p
+          className="absolute inset-x-0 top-[5%] text-center text-[11rem] font-bold leading-[0.76] tracking-[-0.045em]"
+          style={{ fontFamily: resolveFontFamilyCss(typography.bodyFont, "body") }}
+        >
+          SAH
+        </p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/demo/_v/bride-portrait-480.webp" alt="" loading="lazy" className="absolute bottom-0 right-[7%] h-[66%] w-[44%] object-cover object-[50%_18%]" />
+        <p className="absolute bottom-[8%] left-[7%] text-[1.65rem] leading-[0.95]" style={{ fontFamily: headingFont }}>
+          Rayhan
+          <br />& Clarissa
+        </p>
+      </div>
+    );
+  }
 
   const hasInteractive = template.interactiveMode !== "none";
 

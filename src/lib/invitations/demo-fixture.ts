@@ -46,8 +46,11 @@ export function getDemoInvitationData(template: TemplateDefinition): {
       ? "/demo/heritage-venue.svg"
       : "/demo/garden-venue.jpg");
 
+  const isMagazine = template.renderEngine === "majalah-sah";
   const headline = isIslamic
     ? "Walimatul 'Urs"
+    : isMagazine
+      ? "Pernikahan tahun ini"
     : isTraditional
       ? "Pawiwahan Agung"
       : template.categoryId === "adventure-nature"
@@ -58,6 +61,8 @@ export function getDemoInvitationData(template: TemplateDefinition): {
 
   const greetingTitle = isIslamic
     ? "Assalamu'alaikum Warahmatullahi Wabarakatuh"
+    : isMagazine
+      ? "Surat dari mempelai"
     : isTraditional
       ? "Rahayu Sagung Dumadi — Salam Sejahtera"
       : template.categoryId === "adventure-nature" && template.destinationMeta
@@ -110,7 +115,7 @@ export function getDemoInvitationData(template: TemplateDefinition): {
     partner2FullName,
     partner2Parents: "Putri Kedua dari Bpk. Surya Dharma & Ibu Lestari Widya",
     partner2PhotoUrl: "/demo/bride-portrait.jpg",
-    coverImageUrl: coverUrl,
+    coverImageUrl: isMagazine ? "/demo/bride-portrait.jpg" : coverUrl,
     akadTitle: isIslamic
       ? "Akad Nikah"
       : template.categoryId === "nature-destination"
@@ -119,13 +124,19 @@ export function getDemoInvitationData(template: TemplateDefinition): {
     akadDate: futureDate.toISOString(),
     akadTime: "08:30 - 10:30 WIB",
     akadVenue: venueName,
-    akadAddress: "Jl. Dharmawangsa Raya No. 24, Kebayoran Baru, Jakarta Selatan",
+    akadAddress:
+      template.renderEngine === "wayang-kelir"
+        ? "Kota Yogyakarta, Daerah Istimewa Yogyakarta"
+        : "Jl. Dharmawangsa Raya No. 24, Kebayoran Baru, Jakarta Selatan",
     receptionTitle: isTraditional ? "Resepsi & Kirab Adat" : "Resepsi Pernikahan",
     receptionDate: receptionDate.toISOString(),
     receptionTime: "11:30 - 15:00 WIB",
     receptionVenue: venueName,
     receptionAddress: "Paviliun Taman Utama, Lantai 1 — Akses Valet Tersedia",
-    googleMapsUrl: "https://maps.google.com/?q=-6.2567,106.8019",
+    googleMapsUrl:
+      template.renderEngine === "wayang-kelir"
+        ? "https://maps.google.com/?q=Kota+Yogyakarta"
+        : "https://maps.google.com/?q=-6.2567,106.8019",
     loveStory,
     musicUrl: track.url,
     musicTitle: track.title,
@@ -135,7 +146,18 @@ export function getDemoInvitationData(template: TemplateDefinition): {
     qrisImageUrl: "/demo/moments-rings.svg",
     closingMessage:
       "Kehadiran dan doa restu Bapak/Ibu/Saudara/i merupakan kado terindah bagi perjalanan hidup baru kami. Terima kasih telah menjadi bagian dari cerita bahagia ini.",
-    media: [
+    media: isMagazine
+      ? [
+          { id: "demo-1", url: "/demo/garden-venue.jpg", caption: "Paviliun menjelang resepsi" },
+          { id: "demo-2", url: "/demo/editorial/buket.jpg", caption: "Buket ranunculus dan melati" },
+          { id: "demo-3", url: "/demo/editorial/bros.jpg", caption: "Bros melati di beskap" },
+          { id: "demo-4", url: "/demo/editorial/meja.jpg", caption: "Meja panjang dan lilin" },
+          { id: "demo-5", url: "/demo/editorial/renda.jpg", caption: "Kebaya renda" },
+          { id: "demo-6", url: "/demo/bride-portrait.jpg", caption: "Clarissa" },
+          { id: "demo-7", url: "/demo/groom-portrait.jpg", caption: "Rayhan" },
+          { id: "demo-8", url: "/demo/editorial/keris.jpg", caption: "Keris dan bordir manset" },
+        ]
+      : [
       ...(template.heroPhotoUrl
         ? [
             {

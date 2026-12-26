@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import {
+  Alegreya,
   Allura,
+  Archivo_Narrow,
   Bodoni_Moda,
   Cinzel,
   Cormorant_Garamond,
   DM_Sans,
+  Forum,
   Great_Vibes,
   Lato,
   Lora,
@@ -109,6 +112,28 @@ const allura = Allura({
   preload: false,
 });
 
+const forum = Forum({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-forum",
+  display: "swap",
+  preload: false,
+});
+
+const archivoNarrow = Archivo_Narrow({
+  subsets: ["latin"],
+  variable: "--font-archivo-narrow",
+  display: "swap",
+  preload: false,
+});
+
+const alegreya = Alegreya({
+  subsets: ["latin"],
+  variable: "--font-alegreya",
+  display: "swap",
+  preload: false,
+});
+
 function resolveMetadataBase(): URL {
   try {
     return new URL(process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || "http://localhost:3000");
@@ -135,7 +160,7 @@ export default function RootLayout({
   return (
     <html suppressHydrationWarning
       lang="id"
-      className={`${cormorant.variable} ${jakarta.variable} ${playfair.variable} ${cinzel.variable} ${greatVibes.variable} ${spaceGrotesk.variable} ${lora.variable} ${dmSans.variable} ${bodoni.variable} ${manrope.variable} ${montserrat.variable} ${lato.variable} ${allura.variable}`}
+      className={`${cormorant.variable} ${jakarta.variable} ${playfair.variable} ${cinzel.variable} ${greatVibes.variable} ${spaceGrotesk.variable} ${lora.variable} ${dmSans.variable} ${bodoni.variable} ${manrope.variable} ${montserrat.variable} ${lato.variable} ${allura.variable} ${forum.variable} ${alegreya.variable} ${archivoNarrow.variable}`}
     >
       <head>
         {/* Lets staged reveals hide content before first paint; CSS reveals it anyway after 2.5s if JS never runs. */}

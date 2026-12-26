@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { DemoPageClient } from "@/components/public/demo-toolbar";
 import { getDemoInvitationData } from "@/lib/invitations/demo-fixture";
 import { resolveTemplateDefinition } from "@/lib/invitations/templates-registry";
+import { withRedesignPilot } from "@/lib/invitations/redesign-pilots";
 
 export async function generateMetadata({
   params,
@@ -10,7 +11,8 @@ export async function generateMetadata({
   params: Promise<{ code: string }>;
 }): Promise<Metadata> {
   const { code } = await params;
-  const template = resolveTemplateDefinition(code);
+  const found = resolveTemplateDefinition(code);
+  const template = found ? withRedesignPilot(found) : null;
   if (!template) {
     return {
       title: "Template Tidak Ditemukan",
@@ -42,7 +44,8 @@ export default async function PublicTemplateDemoPage({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
-  const template = resolveTemplateDefinition(code);
+  const found = resolveTemplateDefinition(code);
+  const template = found ? withRedesignPilot(found) : null;
   if (!template) {
     notFound();
   }

@@ -359,7 +359,7 @@ export interface TemplateDefinition {
    * Which renderer draws a 2D invitation. "classic" (default) is the shared section pipeline;
    * "editorial-folio" is the bespoke magazine-spread experience in components/invitations/editorial.
    */
-  renderEngine?: "classic" | "editorial-folio" | "pampas-blush";
+  renderEngine?: "classic" | "editorial-folio" | "pampas-blush" | "wayang-kelir" | "majalah-sah";
   worldId?: World3DThemeId;
   motionPreset?: MotionPresetId;
   sectionTransition?: SectionTransitionType;
@@ -988,6 +988,9 @@ export function resolveFontFamilyCss(fontName?: string | null, fallbackType: "he
   if (name.includes("space grotesk") || name.includes("grotesk")) return "var(--font-grotesk), system-ui, sans-serif";
   if (name.includes("lora")) return "var(--font-lora), Georgia, serif";
   if (name.includes("dm sans")) return "var(--font-dmsans), system-ui, sans-serif";
+  if (name.includes("archivo")) return "var(--font-archivo-narrow), Arial Narrow, sans-serif";
+  if (name.includes("forum")) return "var(--font-forum), Georgia, serif";
+  if (name.includes("alegreya")) return "var(--font-alegreya), Georgia, serif";
   if (name.includes("jakarta")) return "var(--font-sans), system-ui, sans-serif";
   return fallbackType === "heading"
     ? "var(--font-serif), Georgia, serif"

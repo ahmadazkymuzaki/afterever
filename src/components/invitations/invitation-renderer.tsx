@@ -81,6 +81,11 @@ import { MansionExperienceBoundary } from "./mansion-3d/MansionExperienceBoundar
 import { EditorialFolio } from "./editorial/editorial-folio";
 import { PampasBlush } from "./boho/pampas-blush";
 
+// Bespoke themes are split into their own chunks so other templates never download them.
+// They still render on the server, so the invitation text is in the first HTML.
+const WayangKelir = dynamic(() => import("./wayang/wayang-kelir").then((m) => m.WayangKelir));
+const MajalahSah = dynamic(() => import("./majalah/majalah-sah").then((m) => m.MajalahSah));
+
 const DynamicInteractiveExperience = dynamic(
   () => import("./interactive-experiences").then((m) => m.InteractiveExperienceModule),
   { ssr: false }
@@ -125,6 +130,36 @@ export function InvitationRenderer(props: InvitationRendererProps) {
   if (props.template.renderEngine === "pampas-blush" && props.template.experienceMode !== "3d-world") {
     return (
       <PampasBlush
+        template={props.template}
+        data={props.data}
+        studioConfig={props.studioConfig}
+        mode={props.mode}
+        personalizedGuest={props.personalizedGuest}
+        onlyRsvp={props.onlyRsvp}
+        contained={props.contained}
+        openingResetKey={props.openingResetKey}
+        motionReplayKey={props.motionReplayKey}
+      />
+    );
+  }
+  if (props.template.renderEngine === "wayang-kelir" && props.template.experienceMode !== "3d-world") {
+    return (
+      <WayangKelir
+        template={props.template}
+        data={props.data}
+        studioConfig={props.studioConfig}
+        mode={props.mode}
+        personalizedGuest={props.personalizedGuest}
+        onlyRsvp={props.onlyRsvp}
+        contained={props.contained}
+        openingResetKey={props.openingResetKey}
+        motionReplayKey={props.motionReplayKey}
+      />
+    );
+  }
+  if (props.template.renderEngine === "majalah-sah" && props.template.experienceMode !== "3d-world") {
+    return (
+      <MajalahSah
         template={props.template}
         data={props.data}
         studioConfig={props.studioConfig}
