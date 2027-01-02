@@ -65,7 +65,7 @@ export function DashboardPreview() {
               <div>
                 <p className="text-xs text-[#647068]">Workspace Pasangan</p>
                 <h4 className="font-display text-2xl font-semibold text-[#1F2421]">
-                  Ahmad & Nadia
+                  Azky &amp; Izza
                 </h4>
               </div>
               <Badge>H-120 Menuju Akad</Badge>
@@ -109,7 +109,7 @@ export function DashboardPreview() {
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#B08D57]" />
                 <div>
                   <p className="font-medium text-[#1F2421]">Fitting Kebaya & Beskap</p>
-                  <p className="text-[#647068]">18 hari lagi · Rumah Jahit Sekar</p>
+                  <p className="text-[#647068]">18 hari lagi · Butik Busana Pengantin</p>
                 </div>
               </li>
               <li className="flex items-start gap-2 rounded-xl bg-[#FAF8F5] p-2.5">
@@ -169,11 +169,11 @@ export function DashboardPreview() {
             </p>
             <div className="mt-4 space-y-2 text-xs">
               <div className="flex justify-between rounded-xl bg-[#FAF8F5] px-3 py-2">
-                <span>Ahmad Fauzi</span>
+                <span>Azky</span>
                 <span className="font-semibold">Rp 55.000.000</span>
               </div>
               <div className="flex justify-between rounded-xl bg-[#FAF8F5] px-3 py-2">
-                <span>Nadia Putri</span>
+                <span>Izza</span>
                 <span className="font-semibold">Rp 40.000.000</span>
               </div>
             </div>
@@ -237,7 +237,7 @@ export function DashboardPreview() {
               Undangan Digital Personal
             </p>
             <p className="mt-1 text-sm font-medium text-[#1F2421]">
-              everafter.id/i/ahmad-nadia?guest=Bapak-Hendra
+              everafter.id/i/azky-izza?to=Tamu-Kehormatan
             </p>
             <p className="mt-2 text-xs text-[#647068]">
               Dilengkapi RSVP otomatis, QR Code check-in hari-H, peta lokasi Google Maps,
@@ -249,8 +249,8 @@ export function DashboardPreview() {
               Distribusi WhatsApp Click-to-Chat
             </p>
             <div className="mt-2 rounded-xl bg-[#EBF1EC] p-3 text-xs text-[#1F2421]">
-              &ldquo;Kepada Yth. <strong>Bapak Hendra Wijaya</strong>, kami mengundang Anda
-              pada pernikahan Ahmad &amp; Nadia...&rdquo;
+              &ldquo;Kepada Yth. <strong>Bapak/Ibu Tamu Kehormatan</strong>, kami mengundang Anda
+              pada pernikahan Azky &amp; Izza...&rdquo;
             </div>
             <p className="mt-2 text-[11px] text-[#647068]">
               Lacak status: Disiapkan → Dibagikan → Dibuka Tamu → RSVP Terkirim.

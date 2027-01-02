@@ -110,17 +110,17 @@ const STEPS = [
 
 const SAMPLE_TESTIMONIALS = [
   {
-    couple: "Rizky & Aulia — Jakarta (Contoh Testimoni)",
+    couple: "Azky & Izza — Jakarta (Contoh Testimoni)",
     quote:
       "Akhirnya tidak ada lagi spreadsheet terpisah. Saya dan pasangan bisa memantau DP vendor, daftar seserahan, sampai berkas KUA di satu tempat yang rapi.",
   },
   {
-    couple: "Dimas & Tari — Bandung (Contoh Testimoni)",
+    couple: "Pasangan EverAfter — Bandung (Contoh Testimoni)",
     quote:
       "Fitur undangan digital sekaligus WhatsApp Click-to-Chat personalnya sangat menghemat waktu saat mengundang 350 tamu keluarga dan sahabat.",
   },
   {
-    couple: "Fajar & Nisa — Surabaya (Contoh Testimoni)",
+    couple: "Pasangan EverAfter — Surabaya (Contoh Testimoni)",
     quote:
       "Pembagian tabungan berdua dan tracker mahar membuat persiapan finansial terasa jauh lebih tenang dan transparan sebelum akad.",
   },
@@ -690,7 +690,7 @@ export default async function LandingPage() {
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <Link href="/i/ahmad-nadia">
+              <Link href="/demo/elegan-grey">
                 <Button
                   size="lg"
                   variant="outline"

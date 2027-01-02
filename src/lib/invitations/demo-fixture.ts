@@ -87,16 +87,8 @@ export function getDemoInvitationData(
           ? "Di bawah langit terbuka penuh ketenangan, kami mengundang sahabat dan keluarga terkasih untuk merayakan babak baru kehidupan bersama kami."
           : "Dengan segala kerendahan hati dan ungkapan syukur kepada Tuhan Yang Maha Esa, kami mengundang Bapak/Ibu/Saudara/i untuk berkenan hadir dan memberikan doa restu pada hari bahagia pernikahan kami.";
 
-  const partner1FullName = isEleganGrey
-    ? "Tobias Justin"
-    : isTraditional
-      ? "Raden Bagus Aditya"
-      : "Rayhan Pratama";
-  const partner2FullName = isEleganGrey
-    ? "Sisca Chol"
-    : isTraditional
-      ? "Sekar Ayu Kinanti"
-      : "Clarissa Adeline";
+  const partner1FullName = "Azky";
+  const partner2FullName = "Izza";
 
   const venueName = isEleganGrey
     ? "Garuda Wisnu Kencana Cultural Park"
@@ -134,14 +126,10 @@ export function getDemoInvitationData(
     templateCode: template.code,
     headline,
     partner1FullName,
-    partner1Parents: isEleganGrey
-      ? "Putra dari Pasangan Ayah Justin & Ibu Justin — Beralamat di Jakarta"
-      : "Putra Pertama dari Bpk. Hendra Kusuma & Ibu Ratna Dewi",
+    partner1Parents: "Putra dari Pasangan Bapak & Ibu Keluarga Azky",
     partner1PhotoUrl: resolvedMedia.partner1PhotoUrl,
     partner2FullName,
-    partner2Parents: isEleganGrey
-      ? "Putri dari Pasangan Ayah Sisca & Ibu Sisca — Beralamat di Jakarta"
-      : "Putri Kedua dari Bpk. Surya Dharma & Ibu Lestari Widya",
+    partner2Parents: "Putri dari Pasangan Bapak & Ibu Keluarga Izza",
     partner2PhotoUrl: resolvedMedia.partner2PhotoUrl,
     coverImageUrl: isMagazine
       ? resolvedMedia.partner2PhotoUrl
@@ -164,9 +152,9 @@ export function getDemoInvitationData(
     receptionTitle: isTraditional ? "Resepsi & Kirab Adat" : "Resepsi Pernikahan",
     receptionDate: receptionDate.toISOString(),
     receptionTime: isEleganGrey ? "Pukul 11:00 WIB - Selesai" : "11:30 - 15:00 WIB",
-    receptionVenue: isEleganGrey ? "Kediaman Mempelai, Jakarta" : venueName,
+    receptionVenue: isEleganGrey ? "Kediaman Keluarga Azky & Izza" : venueName,
     receptionAddress: isEleganGrey
-      ? "Rumah Justin di Jakarta"
+      ? "Kediaman Keluarga Azky & Izza, Jakarta"
       : "Paviliun Taman Utama, Lantai 1 — Akses Valet Tersedia",
     googleMapsUrl:
       template.renderEngine === "wayang-kelir"
@@ -177,11 +165,9 @@ export function getDemoInvitationData(
     loveStory,
     musicUrl: track.url,
     musicTitle: track.title,
-    bankName: isEleganGrey ? "BCA" : "Bank Mandiri (DEMO)",
+    bankName: isEleganGrey ? "BCA (DEMO)" : "Bank Mandiri (DEMO)",
     bankAccountNo: isEleganGrey ? "12345678" : "1234-5678-9012 (Contoh)",
-    bankAccountName: isEleganGrey
-      ? "Sisca Chol"
-      : `${partner1FullName} & ${partner2FullName}`,
+    bankAccountName: `${partner1FullName} & ${partner2FullName}`,
     qrisImageUrl: resolvedMedia.qrisImageUrl,
     story1PhotoUrl: resolvedMedia.story1PhotoUrl,
     story2PhotoUrl: resolvedMedia.story2PhotoUrl,
@@ -205,34 +191,34 @@ export function getDemoInvitationData(
     wishes: [
       {
         id: "wish-1",
-        guestName: "Raka Mahendra & Keluarga",
+        guestName: "Keluarga Besar & Sahabat",
         status: "ATTENDING",
         message:
-          "Selamat menempuh hidup baru! Semoga pernikahan kalian senantiasa dipenuhi keberkahan, ketenangan, dan kebahagiaan selamanya.",
+          "Selamat menempuh hidup baru Azky & Izza! Semoga pernikahan kalian senantiasa dipenuhi keberkahan, ketenangan, dan kebahagiaan selamanya.",
         submittedAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
       },
       {
         id: "wish-2",
-        guestName: "Dr. Melati Wijaya",
+        guestName: "Rekan & Kolega",
         status: "ATTENDING",
         message:
-          "Undangan digitalnya sangat indah & interaktif! InsyaAllah kami hadir sekeluarga tepat waktu.",
+          "Undangan digitalnya sangat indah & interaktif! InsyaAllah kami hadir sekeluarga tepat waktu di hari bahagia Azky & Izza.",
         submittedAt: new Date(Date.now() - 8 * 3600 * 1000).toISOString(),
       },
       {
         id: "wish-3",
-        guestName: "Tim Studio Arsitektur",
+        guestName: "Sahabat Kampus",
         status: "ATTENDING",
         message:
-          "Bahagia selalu untuk kalian berdua! Sampai bertemu di acara resepsi akhir pekan ini.",
+          "Bahagia selalu untuk Azky & Izza! Sampai bertemu di acara resepsi akhir pekan ini.",
         submittedAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString(),
       },
       {
         id: "wish-4",
-        guestName: "Nadine Larasati",
+        guestName: "Kerabat Luar Kota",
         status: "NOT_ATTENDING",
         message:
-          "Mohon maaf belum bisa hadir langsung dari luar kota, namun doa terbaik selalu menyertai langkah baru kalian.",
+          "Mohon maaf belum bisa hadir langsung dari luar kota, namun doa terbaik selalu menyertai langkah baru Azky & Izza.",
         submittedAt: new Date(Date.now() - 48 * 3600 * 1000).toISOString(),
       },
     ],
@@ -253,7 +239,7 @@ export function getDemoInvitationData(
     guestGreetingPrefix: isEleganGrey ? "Kepada" : "Kepada Yth. Bapak/Ibu/Saudara/i",
     greetingTitle,
     greetingBody,
-    liveStreamUrl: "https://www.youtube.com/embed/qTDkGSIQ7_s",
+    liveStreamUrl: "https://youtube.com",
     liveStreamTitle: "Siaran Langsung Prosesi Pernikahan (Demo)",
     liveStreamTime: "Mulai 08:30 WIB — Live HD",
     musicVolume: 0.65,
@@ -318,7 +304,7 @@ export function getDemoInvitationData(
   };
 
   const personalizedGuest: PersonalizedGuestInfo = {
-    name: isEleganGrey ? "Bapak Budi" : "Bapak/Ibu Tamu Kehormatan",
+    name: "Bapak/Ibu Tamu Kehormatan",
     token: "DEMO-GUEST-VIP",
   };
 

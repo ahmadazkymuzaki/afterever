@@ -146,8 +146,8 @@ async function runTests() {
     assert.equal(eleganBundle.data.partner2PhotoUrl, globalBride.url);
     assert.equal(eleganBundle.data.media.length, 1);
     assert.equal(eleganBundle.data.media[0]?.url, eleganGal1.url);
-    assert.equal(eleganBundle.data.partner1FullName, "Tobias Justin");
-    assert.equal(eleganBundle.data.partner2FullName, "Sisca Chol");
+    assert.equal(eleganBundle.data.partner1FullName, "Azky");
+    assert.equal(eleganBundle.data.partner2FullName, "Izza");
 
     // Resetting Elegan Grey override deletes orphaned eleganCover & eleganGal1 assets cleanly
     await resetTemplateDemoConfig("elegan-grey");

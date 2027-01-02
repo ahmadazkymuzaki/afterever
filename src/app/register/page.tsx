@@ -105,7 +105,7 @@ function RegisterForm() {
             <Input
               id="name"
               required
-              placeholder="Contoh: Nadia Putri"
+              placeholder="Contoh: Azky"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />

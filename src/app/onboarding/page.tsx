@@ -268,7 +268,7 @@ function OnboardingContent() {
                   <Label>Nama Mempelai 1 *</Label>
                   <Input
                     required
-                    placeholder="Contoh: Ahmad Fauzi"
+                    placeholder="Contoh: Azky"
                     value={partner1Name}
                     onChange={(e) => setPartner1Name(e.target.value)}
                   />
@@ -277,7 +277,7 @@ function OnboardingContent() {
                   <Label>Nama Mempelai 2 *</Label>
                   <Input
                     required
-                    placeholder="Contoh: Nadia Putri"
+                    placeholder="Contoh: Izza"
                     value={partner2Name}
                     onChange={(e) => setPartner2Name(e.target.value)}
                   />

@@ -66,7 +66,7 @@ export function TemplateThumbnail({
               className="mt-0.5 text-xl leading-tight text-white"
               style={{ fontFamily: "var(--font-script), cursive" }}
             >
-              Justin &amp; Sisca
+              Azky &amp; Izza
             </p>
           </div>
           <div className="relative z-10 pb-2.5 px-2.5 flex flex-col items-center gap-1.5">
@@ -100,11 +100,11 @@ export function TemplateThumbnail({
       >
         <Kayon className="absolute -bottom-[7%] left-[7%] h-[101%] w-auto" />
         <p className="absolute right-[6%] top-[24%] text-right text-[1.7rem] leading-[0.95]" style={{ fontFamily: headingFont }}>
-          Aditya
+          Azky
           <br />
           <span style={{ color: palette.primary }}>dan</span>
           <br />
-          Sekar
+          Izza
         </p>
         <div
           className="absolute inset-x-0 bottom-0 h-[9%]"
@@ -126,8 +126,8 @@ export function TemplateThumbnail({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={brideUrl} alt="" loading="lazy" className="absolute bottom-0 right-[7%] h-[66%] w-[44%] object-cover object-[50%_18%]" />
         <p className="absolute bottom-[8%] left-[7%] text-[1.65rem] leading-[0.95]" style={{ fontFamily: headingFont }}>
-          Rayhan
-          <br />& Clarissa
+          Azky
+          <br />& Izza
         </p>
       </div>
     );
@@ -186,7 +186,7 @@ export function TemplateThumbnail({
               className="mt-1 text-lg font-semibold leading-tight"
               style={{ fontFamily: headingFont }}
             >
-              Rayhan &amp; Clarissa
+              Azky &amp; Izza
             </p>
             <span
               className="mt-2 inline-block rounded-full px-2.5 py-0.5 text-[8px] font-semibold"
@@ -220,7 +220,7 @@ export function TemplateThumbnail({
           </div>
           <div className="relative z-10 text-center pb-1">
             <p className="text-xl font-semibold" style={{ fontFamily: headingFont }}>
-              Rayhan &amp; Clarissa
+              Azky &amp; Izza
             </p>
             <p className="text-[8px] opacity-85">{template.destinationMeta?.region || "The Wedding Celebration"}</p>
           </div>
@@ -238,7 +238,7 @@ export function TemplateThumbnail({
               {OPENING_LABELS[template.openingType].label}
             </p>
             <p className="mt-0.5 text-base font-semibold leading-tight" style={{ fontFamily: headingFont }}>
-              Rayhan &amp; Clarissa
+              Azky &amp; Izza
             </p>
             <span
               className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-[8px] font-semibold"
@@ -257,7 +257,7 @@ export function TemplateThumbnail({
             <div className="h-24 w-8 rounded-l-full border-r" style={{ borderColor: hexWithAlpha(palette.primary, 0.45), backgroundColor: hexWithAlpha(palette.primary, 0.08) }} />
             <div className="text-center px-1">
               <p className="text-[7px] uppercase tracking-[0.25em]" style={{ color: palette.primary }}>Royal Gate</p>
-              <p className="mt-1 text-base font-semibold" style={{ fontFamily: headingFont }}>Rayhan &amp; Clarissa</p>
+              <p className="mt-1 text-base font-semibold" style={{ fontFamily: headingFont }}>Azky &amp; Izza</p>
               <span className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-[8px] font-semibold" style={{ backgroundColor: palette.buttonBg, color: palette.buttonText }}>
                 Buka Gerbang
               </span>
@@ -276,7 +276,7 @@ export function TemplateThumbnail({
             </div>
             <div className="text-left">
               <p className="text-[7px] uppercase tracking-[0.2em]" style={{ color: palette.primary }}>Gallery Edition</p>
-              <p className="mt-0.5 text-sm font-semibold leading-tight" style={{ fontFamily: headingFont }}>Rayhan &amp; Clarissa</p>
+              <p className="mt-0.5 text-sm font-semibold leading-tight" style={{ fontFamily: headingFont }}>Azky &amp; Izza</p>
               <p className="mt-1 text-[8px] opacity-75">Exhibition of Love</p>
             </div>
           </div>
@@ -289,7 +289,7 @@ export function TemplateThumbnail({
           >
             <div className="text-left max-w-[130px]">
               <p className="text-[7px] uppercase tracking-[0.2em]" style={{ color: palette.primary }}>Postcard Edition</p>
-              <p className="mt-1 text-base font-semibold leading-tight" style={{ fontFamily: headingFont }}>Rayhan &amp; Clarissa</p>
+              <p className="mt-1 text-base font-semibold leading-tight" style={{ fontFamily: headingFont }}>Azky &amp; Izza</p>
             </div>
             <div className="flex h-12 w-10 items-center justify-center border border-dotted text-[7px] font-bold" style={{ borderColor: palette.primary, color: palette.primary }}>
               STAMP
@@ -303,7 +303,7 @@ export function TemplateThumbnail({
             style={{ borderColor: hexWithAlpha(palette.primary, 0.4), backgroundColor: hexWithAlpha(palette.surface, 0.88) }}
           >
             <p className="text-[7px] uppercase tracking-[0.24em]" style={{ color: palette.primary }}>Floating Edition</p>
-            <p className="mt-1 text-base font-semibold" style={{ fontFamily: headingFont }}>Rayhan &amp; Clarissa</p>
+            <p className="mt-1 text-base font-semibold" style={{ fontFamily: headingFont }}>Azky &amp; Izza</p>
             <span className="mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[8px] font-semibold" style={{ backgroundColor: palette.buttonBg, color: palette.buttonText }}>
               Explore Story
             </span>
@@ -318,7 +318,7 @@ export function TemplateThumbnail({
             className="ea-shadow-float mx-2 -mt-6 rounded-xl border px-3 py-2 text-center backdrop-blur-sm"
             style={{ borderColor: hexWithAlpha(palette.primary, 0.25), backgroundColor: hexWithAlpha(palette.surface, 0.95) }}
           >
-            <p className="text-sm font-semibold leading-tight" style={{ fontFamily: headingFont }}>Rayhan &amp; Clarissa</p>
+            <p className="text-sm font-semibold leading-tight" style={{ fontFamily: headingFont }}>Azky &amp; Izza</p>
             <p className="mt-0.5 text-[7px] uppercase tracking-[0.2em]" style={{ color: palette.primary }}>Floating Editorial</p>
           </div>
         </div>
@@ -331,7 +331,7 @@ export function TemplateThumbnail({
           />
           <div className="relative z-10 border-t pt-1.5 text-left" style={{ borderColor: hexWithAlpha(palette.primary, 0.45) }}>
             <p className="text-[7px] uppercase tracking-[0.26em]" style={{ color: palette.primary }}>EVERAFTER ISSUE</p>
-            <p className="text-base font-semibold leading-tight" style={{ fontFamily: headingFont }}>Rayhan &amp; Clarissa</p>
+            <p className="text-base font-semibold leading-tight" style={{ fontFamily: headingFont }}>Azky &amp; Izza</p>
           </div>
         </div>
       ) : heroVariant === "travel-journal" ? (
@@ -341,7 +341,7 @@ export function TemplateThumbnail({
           </div>
           <div className="text-left">
             <p className="text-[7px] uppercase tracking-[0.22em]" style={{ color: palette.primary }}>Travel Journal</p>
-            <p className="mt-1 text-base font-semibold leading-tight" style={{ fontFamily: headingFont }}>Rayhan &amp; Clarissa</p>
+            <p className="mt-1 text-base font-semibold leading-tight" style={{ fontFamily: headingFont }}>Azky &amp; Izza</p>
             <p className="mt-1 text-[8px] opacity-75 line-clamp-2">{template.tagline}</p>
           </div>
         </div>
@@ -355,7 +355,7 @@ export function TemplateThumbnail({
             style={{ backgroundColor: palette.surface, borderColor: hexWithAlpha(palette.primary, 0.25) }}
           >
             <p className="text-[7px] uppercase tracking-[0.18em]" style={{ color: palette.primary }}>Layered Depth</p>
-            <p className="text-xs font-semibold" style={{ fontFamily: headingFont }}>R &amp; C</p>
+            <p className="text-xs font-semibold" style={{ fontFamily: headingFont }}>A &amp; I</p>
           </div>
         </div>
       ) : heroVariant === "vertical-editorial" ? (
@@ -363,7 +363,7 @@ export function TemplateThumbnail({
           <div className="flex flex-col justify-between py-1 text-left">
             <p className="text-[7px] uppercase tracking-[0.22em]" style={{ color: palette.primary }}>Editorial</p>
             <div>
-              <p className="text-sm font-semibold leading-tight" style={{ fontFamily: headingFont }}>Rayhan &amp; Clarissa</p>
+              <p className="text-sm font-semibold leading-tight" style={{ fontFamily: headingFont }}>Azky &amp; Izza</p>
               <p className="mt-1 text-[7px] opacity-75">{template.destinationMeta?.coordinates || "Indonesia"}</p>
             </div>
           </div>
@@ -387,7 +387,7 @@ export function TemplateThumbnail({
             The Wedding Of
           </p>
           <p className="mt-0.5 text-lg font-semibold leading-none" style={{ fontFamily: headingFont }}>
-            R &amp; C
+            A &amp; I
           </p>
           <div
             className="mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[8px] font-semibold"
