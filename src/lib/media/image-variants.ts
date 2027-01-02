@@ -7,7 +7,7 @@
 export const IMAGE_VARIANT_WIDTHS = [480, 960, 1600] as const;
 export type ImageVariantWidth = (typeof IMAGE_VARIANT_WIDTHS)[number];
 
-const PUBLIC_MEDIA = /^\/api\/public-media\/[A-Za-z0-9_-]+$/;
+const PUBLIC_MEDIA = /^\/api\/(?:public-media|demo-media)\/[A-Za-z0-9_-]+$/;
 const DEMO_PHOTO = /^\/demo\/(?!_v\/)[A-Za-z0-9/_.-]+\.(?:jpe?g|png)$/i;
 
 export function isVariantWidth(w: number): w is ImageVariantWidth {

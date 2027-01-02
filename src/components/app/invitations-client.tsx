@@ -26,6 +26,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { resolveTemplateOrDefault } from "@/lib/invitations/templates-registry";
+import type { TemplateDemoMap } from "@/lib/invitations/template-demo-types";
 import type {
   InvitationRenderData,
   StudioCustomization,
@@ -122,6 +123,7 @@ export function InvitationsClient({
   initialGuests,
   cloudApiConfigured,
   appUrl,
+  demoMap,
 }: {
   initialInvitation: InvitationDTO;
   initialStudioConfig: StudioCustomization;
@@ -132,6 +134,7 @@ export function InvitationsClient({
   initialGuests: WaGuestDTO[];
   cloudApiConfigured: boolean;
   appUrl: string;
+  demoMap?: TemplateDemoMap | null;
 }) {
   const [inv, setInv] = useState<InvitationDTO>(initialInvitation);
   const [saving, setSaving] = useState(false);
@@ -501,7 +504,7 @@ export function InvitationsClient({
 
       <Tabs defaultValue={initialSelectTemplateCode ? "templates" : "templates"}>
         <TabsList>
-          <TabsTrigger value="templates">Template (121)</TabsTrigger>
+          <TabsTrigger value="templates">Template ({templates.length})</TabsTrigger>
           <TabsTrigger value="studio">Creative Studio</TabsTrigger>
           <TabsTrigger value="builder">Konten &amp; Acara</TabsTrigger>
           <TabsTrigger value="gallery">
@@ -520,6 +523,7 @@ export function InvitationsClient({
             canUsePremium={canUsePremiumTemplates}
             highlightedCode={initialSelectTemplateCode}
             saving={saving}
+            demoMap={demoMap}
             onConfirmSelect={async (dbTpl, applyPalette) => {
               const def = resolveTemplateOrDefault(dbTpl.code);
               const nextSettings = applyPalette

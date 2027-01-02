@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DashboardPreview } from "@/components/public/dashboard-preview";
 import { TemplateThumbnail } from "@/components/invitations/template-thumbnail";
+import { getTemplateDemoMap } from "@/lib/invitations/template-demo-service";
+import { resolveTemplateDemoMedia } from "@/lib/invitations/template-demo-types";
 import { INVITATION_TEMPLATES, TEMPLATE_CATEGORIES } from "@/lib/invitations/templates-registry";
 import { FaqAccordion, type FaqItem } from "@/components/public/faq-accordion";
 import { prisma } from "@/lib/prisma";
@@ -154,11 +156,17 @@ const LANDING_FAQS: FaqItem[] = [
 
 export default async function LandingPage() {
   await ensureDefaultPlansAndSettings();
-  const plans = await prisma.subscriptionPlan.findMany({
-    where: { isActive: true },
-    include: { entitlements: { orderBy: { featureKey: "asc" } } },
-    orderBy: { sortOrder: "asc" },
-  });
+  const [plans, demoMap] = await Promise.all([
+    prisma.subscriptionPlan.findMany({
+      where: { isActive: true },
+      include: { entitlements: { orderBy: { featureKey: "asc" } } },
+      orderBy: { sortOrder: "asc" },
+    }),
+    getTemplateDemoMap(),
+  ]);
+  const heroBackdropSrc = demoMap.global.coverImageUrl || null;
+  const ctaBackdropSrc =
+    demoMap.global.gallery[0]?.url || demoMap.global.coverImageUrl || null;
 
   const comparisonFeatures = Array.from(
     new Map(
@@ -175,7 +183,7 @@ export default async function LandingPage() {
     <div>
       {/* Hero Section */}
       <section className="relative isolate overflow-hidden border-b border-[#E8DFD3]/70 bg-[#FAF8F5] pt-14 pb-16 sm:pt-20 sm:pb-24">
-        <SectionBackdrop src="/demo/garden-venue.jpg" bg="#FAF8F5" text="#1F2421" accent="#B08D57" dim={0.6} minVeil={0.84} priority />
+        <SectionBackdrop src={heroBackdropSrc} bg="#FAF8F5" text="#1F2421" accent="#B08D57" dim={0.6} minVeil={0.84} priority />
         <div className="relative z-[1] mx-auto max-w-6xl px-4 sm:px-6">
           <RevealGroup className="mx-auto max-w-3xl text-center">
             <Badge data-rv="fade" className="mb-5 px-3.5 py-1 text-xs">
@@ -298,7 +306,7 @@ export default async function LandingPage() {
                 }`}
               >
                 <ParallaxImage
-                  src={t.heroPhotoUrl!}
+                  src={resolveTemplateDemoMedia(t, demoMap).coverImageUrl}
                   alt={`Pratinjau template ${t.name}`}
                   sizes={i === 0 ? "(min-width: 1024px) 760px, 100vw" : "(min-width: 1024px) 370px, 100vw"}
                   className={i === 0 ? "h-[340px] sm:h-[460px] lg:h-full lg:min-h-[520px]" : "h-[240px] lg:h-full lg:min-h-[250px]"}
@@ -330,7 +338,7 @@ export default async function LandingPage() {
                   className="group flex flex-col justify-between rounded-2xl border border-[#E8DFD3] bg-white p-3.5 shadow-xs transition-[translate,box-shadow] hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div>
-                    <TemplateThumbnail template={flagship} />
+                    <TemplateThumbnail template={flagship} demoMap={demoMap} />
                     <div className="mt-3 flex items-center justify-between gap-1.5">
                       <span className="truncate text-xs font-semibold text-[#1F2421]">
                         {flagship.name}
@@ -663,7 +671,7 @@ export default async function LandingPage() {
       <section className="py-16 sm:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <div className="relative isolate overflow-hidden rounded-3xl bg-[#5C7C67] px-6 py-12 text-center text-white shadow-lg sm:px-12 sm:py-16">
-            <SectionBackdrop src="/demo/nature/labuan-bajo-sunset.jpg" bg="#46634F" text="#FFFFFF" accent="#E9D6B0" dim={0.5} minVeil={0.55} />
+            <SectionBackdrop src={ctaBackdropSrc} bg="#46634F" text="#FFFFFF" accent="#E9D6B0" dim={0.5} minVeil={0.55} />
             <RevealGroup auto className="relative z-[1]">
             <h2 className="font-display text-3xl font-semibold sm:text-5xl">
               Siap Merencanakan Hari Bahagia Bersama?

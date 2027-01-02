@@ -16,6 +16,7 @@ const SUITES = [
   "tests/phase16-global-motion-engine-120.test.ts",
   "tests/phase17-mansion-3d-experience.test.ts",
   "tests/phase18-motion-system.test.ts",
+  "tests/phase19-superadmin-demo-media-elegan-grey.test.ts",
   "tests/e2e-http.test.ts",
 ];
 

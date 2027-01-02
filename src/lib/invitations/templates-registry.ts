@@ -2542,6 +2542,56 @@ const PAMPAS_BLUSH_TEMPLATE: TemplateDefinition = {
   ],
 };
 
+const ELEGAN_GREY_TEMPLATE: TemplateDefinition = {
+  code: "elegan-grey",
+  name: "Elegan Grey",
+  categoryId: "signature-editorial",
+  categoryLabel: "Signature Editorial",
+  description:
+    "Undangan mobile-first bernuansa taupe & marmer klasik: sampul penuh dengan sapaan personal, marquee foto prewedding bergerak, potret lengkung The Groom & The Bride, kartu acara bertumpuk, timeline susunan acara SVG, amplop digital kartu chip, serta navigasi bawah dengan auto-scroll.",
+  tagline: "Taupe Marble Arch, Infinite Marquee & Auto-Scroll Pill Nav",
+  isPremium: false,
+  isDark: false,
+  isNew: true,
+  collection: "signature",
+  designStyle: "luxury",
+  experienceMode: "2d-scroll",
+  renderEngine: "elegan-grey",
+  motionPreset: "elegant",
+  sectionTransition: "fade-up",
+  palette: {
+    background: "#E1D6C7",
+    surface: "#FFFFFF",
+    primary: "#928573",
+    secondary: "#6A5D4C",
+    text: "#231F1D",
+    mutedText: "#6A5D4C",
+    buttonBg: "#928573",
+    buttonText: "#FFFFFF",
+    border: "#B3A99C",
+  },
+  typography: {
+    headingFont: "Playfair Display",
+    bodyFont: "Playfair Display",
+    scriptFont: "Allura",
+  },
+  openingType: "envelope-opening",
+  interactiveMode: "none",
+  heroVariant: "centered-arch",
+  coupleVariant: "side-by-side-arch",
+  galleryVariant: "editorial-grid",
+  navVariant: "floating-pill",
+  ornamentPack: "editorial-lines",
+  ambientEffect: "none",
+  defaultMusicTrackId: "everafter-lib:eternal-vow",
+  tags: ["Elegan Grey", "Taupe Marble", "Arch Portrait", "Auto Scroll", "Marquee"],
+  seoKeywords: [
+    "undangan digital elegan grey",
+    "undangan pernikahan taupe marble arch",
+    "undangan digital auto scroll elegan",
+  ],
+};
+
 export const INVITATION_TEMPLATES: TemplateDefinition[] = [
   ...CORE_50_TEMPLATES.map((t) => ({
     ...t,
@@ -2555,6 +2605,7 @@ export const INVITATION_TEMPLATES: TemplateDefinition[] = [
   ROYAL_WEDDING_MANSION_TEMPLATE,
   ATELIER_FOLIO_TEMPLATE,
   PAMPAS_BLUSH_TEMPLATE,
+  ELEGAN_GREY_TEMPLATE,
 ];
 
 export const TEMPLATE_BY_CODE = new Map<string, TemplateDefinition>(

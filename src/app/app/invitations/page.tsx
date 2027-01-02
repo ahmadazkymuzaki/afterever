@@ -1,6 +1,7 @@
 import { requireWorkspacePage } from "@/lib/auth";
 import { getWorkspaceEntitlements } from "@/lib/entitlements";
 import { ensureAll50TemplatesInDb } from "@/lib/invitations/sync-templates";
+import { getTemplateDemoMap } from "@/lib/invitations/template-demo-service";
 import { INVITATION_TEMPLATES } from "@/lib/invitations/templates-registry";
 import { parseStudioCustomization } from "@/lib/invitations/types";
 import { prisma } from "@/lib/prisma";
@@ -21,7 +22,7 @@ export default async function InvitationsPage({
 
   await ensureAll50TemplatesInDb();
 
-  const [invitation, templates, entitlements, waTemplates, guests, publicConfig, waConfig] =
+  const [invitation, templates, entitlements, waTemplates, guests, publicConfig, waConfig, demoMap] =
     await Promise.all([
       prisma.invitation.findUnique({
         where: { workspaceId: workspace.id },
@@ -45,6 +46,7 @@ export default async function InvitationsPage({
       }),
       getPublicPlatformSettings(),
       getResolvedWhatsAppConfig(),
+      getTemplateDemoMap(),
     ]);
 
   if (!invitation) {
@@ -105,6 +107,7 @@ export default async function InvitationsPage({
         }))}
         cloudApiConfigured={waConfig.enabled && waConfig.isConfigured}
         appUrl={publicConfig.appUrl}
+        demoMap={demoMap}
       />
     </div>
   );

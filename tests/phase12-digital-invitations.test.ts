@@ -30,9 +30,9 @@ async function runTests() {
   await ensureSqlitePragmas();
   console.log("Running Phase 12: Digital Wedding Invitation Platform tests...");
 
-  // 1. Validate 123 Templates across 23 exact categories (incl. Signature Editorial)
+  // 1. Validate 124 Templates across 23 exact categories (incl. Signature Editorial)
   assert.equal(TEMPLATE_CATEGORIES.length, 23, "Harus tepat 23 kategori.");
-  assert.equal(INVITATION_TEMPLATES.length, 123, "Harus tepat 123 template.");
+  assert.equal(INVITATION_TEMPLATES.length, 124, "Harus tepat 124 template.");
 
   const seenCodes = new Set<string>();
   const seenNames = new Set<string>();
@@ -48,7 +48,7 @@ async function runTests() {
         : cat.id === "immersive-3d-world"
           ? 1
           : cat.id === "signature-editorial"
-            ? 2
+            ? 3
             : 5;
     assert.equal(
       inCat.length,
@@ -80,7 +80,7 @@ async function runTests() {
     else freeCount += 1;
   }
 
-  assert.equal(freeCount, 24, "Harus ada 24 template Gratis.");
+  assert.equal(freeCount, 25, "Harus ada 25 template Gratis.");
   assert.equal(premiumCount, 99, "Harus ada 99 template Premium.");
   assert.equal(
     openingCoverage.size,

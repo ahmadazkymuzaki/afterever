@@ -48,9 +48,9 @@ async function runTests() {
   await ensureSqlitePragmas();
   console.log("Running Phase 16: EverAfter Global Visual & Motion Engine (120 Templates) tests...");
 
-  // 1. Validate 123 Templates, 23 Categories, 20 Openings, 10 Motion Presets & Advanced Fonts
+  // 1. Validate 124 Templates, 23 Categories, 20 Openings, 10 Motion Presets & Advanced Fonts
   assert.equal(TEMPLATE_CATEGORIES.length, 23);
-  assert.equal(INVITATION_TEMPLATES.length, 123);
+  assert.equal(INVITATION_TEMPLATES.length, 124);
   assert.equal(Object.keys(OPENING_LABELS).length, 20);
   assert.equal(Object.keys(MOTION_PRESETS).length, 10);
   assert.ok(STUDIO_FONT_PAIRINGS.length >= 14, "Harus tersedia minimal 14 font pairings termasuk pairing kategori baru.");

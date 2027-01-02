@@ -80,12 +80,12 @@ async function runTests() {
   await ensureSqlitePragmas();
   console.log("Running Phase 14: 100-Template Luxury Expansion & Music System tests...");
 
-  // 1. Validate 123 Templates (50 Core + 50 Expansion + 20 Adventure + 1 3D Mansion + 1 Signature Editorial) & 23 Categories
+  // 1. Validate 124 Templates (50 Core + 50 Expansion + 20 Adventure + 1 3D Mansion + 3 Signature Editorial) & 23 Categories
   assert.equal(TEMPLATE_CATEGORIES.length, 23);
-  assert.equal(INVITATION_TEMPLATES.length, 123);
+  assert.equal(INVITATION_TEMPLATES.length, 124);
   const newTemplates = INVITATION_TEMPLATES.filter((t) => t.isNew);
   const coreTemplates = INVITATION_TEMPLATES.filter((t) => !t.isNew);
-  assert.equal(newTemplates.length, 73, "Harus tepat 73 template edisi ekspansi + adventure + 3D + signature (isNew: true).");
+  assert.equal(newTemplates.length, 74, "Harus tepat 74 template edisi ekspansi + adventure + 3D + signature (isNew: true).");
   assert.equal(coreTemplates.length, 50, "Harus tepat 50 template awal.");
 
   const stylesCovered = new Set<DesignStyleId>();

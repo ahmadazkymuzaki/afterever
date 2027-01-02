@@ -85,6 +85,7 @@ import { PampasBlush } from "./boho/pampas-blush";
 // They still render on the server, so the invitation text is in the first HTML.
 const WayangKelir = dynamic(() => import("./wayang/wayang-kelir").then((m) => m.WayangKelir));
 const MajalahSah = dynamic(() => import("./majalah/majalah-sah").then((m) => m.MajalahSah));
+const EleganGrey = dynamic(() => import("./elegan-grey/elegan-grey").then((m) => m.EleganGrey));
 
 const DynamicInteractiveExperience = dynamic(
   () => import("./interactive-experiences").then((m) => m.InteractiveExperienceModule),
@@ -160,6 +161,21 @@ export function InvitationRenderer(props: InvitationRendererProps) {
   if (props.template.renderEngine === "majalah-sah" && props.template.experienceMode !== "3d-world") {
     return (
       <MajalahSah
+        template={props.template}
+        data={props.data}
+        studioConfig={props.studioConfig}
+        mode={props.mode}
+        personalizedGuest={props.personalizedGuest}
+        onlyRsvp={props.onlyRsvp}
+        contained={props.contained}
+        openingResetKey={props.openingResetKey}
+        motionReplayKey={props.motionReplayKey}
+      />
+    );
+  }
+  if (props.template.renderEngine === "elegan-grey" && props.template.experienceMode !== "3d-world") {
+    return (
+      <EleganGrey
         template={props.template}
         data={props.data}
         studioConfig={props.studioConfig}
@@ -332,7 +348,7 @@ function ClassicInvitationRenderer({
         custom: studioConfig.backdrops,
         coverImageUrl: data.coverImageUrl,
         galleryUrls: data.media.map((m) => m.url),
-        templateHeroPhotoUrl: template.heroPhotoUrl,
+        templateHeroPhotoUrl: null,
         heroShowsCover: !HERO_VARIANTS_WITH_OWN_PHOTO.has(template.heroVariant ?? ""),
       }),
     [studioConfig.backdrops, data.coverImageUrl, data.media, template.heroPhotoUrl, template.heroVariant]

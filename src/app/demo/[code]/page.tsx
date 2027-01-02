@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DemoPageClient } from "@/components/public/demo-toolbar";
 import { getDemoInvitationData } from "@/lib/invitations/demo-fixture";
+import { getTemplateDemoMap } from "@/lib/invitations/template-demo-service";
 import { resolveTemplateDefinition } from "@/lib/invitations/templates-registry";
 import { withRedesignPilot } from "@/lib/invitations/redesign-pilots";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -50,7 +53,8 @@ export default async function PublicTemplateDemoPage({
     notFound();
   }
 
-  const bundle = getDemoInvitationData(template);
+  const demoMap = await getTemplateDemoMap();
+  const bundle = getDemoInvitationData(template, demoMap);
 
   return (
     <DemoPageClient

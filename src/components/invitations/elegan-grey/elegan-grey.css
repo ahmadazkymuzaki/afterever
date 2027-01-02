@@ -1,0 +1,453 @@
+/* ==========================================================================
+   Elegan Grey — Bespoke Digital Wedding Invitation Stylesheet
+   Adapted from Indoinvite Theme 79 (elegan-grey / bee-classic) for EverAfter
+   ========================================================================== */
+
+.eg-backdrop {
+  background-color: #303333;
+  min-height: 100%;
+  width: 100%;
+  position: relative;
+  font-family: var(--eg-body, var(--font-playfair), Georgia, serif);
+  color: #272727;
+  -webkit-font-smoothing: antialiased;
+}
+
+.eg-backdrop.eg-contained {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.eg-mob-con {
+  margin: 0 auto;
+  max-width: 440px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: #ffffff;
+  min-height: 100vh;
+  box-shadow: 0 0 42px rgba(0, 0, 0, 0.55);
+}
+
+.eg-contained .eg-mob-con {
+  min-height: 100%;
+}
+
+.eg-script {
+  font-family: var(--eg-script, var(--font-allura), var(--font-script), cursive);
+  font-weight: 400;
+  line-height: 1.18;
+}
+
+.eg-display {
+  font-family: var(--eg-display, var(--font-alegreya), Georgia, serif);
+}
+
+.eg-body {
+  font-family: var(--eg-body, var(--font-playfair), Georgia, serif);
+}
+
+.eg-shadow {
+  box-shadow: rgb(48 48 48 / 45%) 0px 20px 30px -10px;
+}
+
+/* Procedural Soft Marble Tile Texture (Zero external image hotlink) */
+.eg-marble-bg {
+  background-color: #e6e3df;
+  background-image:
+    radial-gradient(ellipse at 18% 22%, rgba(255, 255, 255, 0.78) 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 65%, rgba(190, 185, 178, 0.45) 0%, transparent 52%),
+    radial-gradient(ellipse at 45% 85%, rgba(255, 255, 255, 0.65) 0%, transparent 48%),
+    linear-gradient(125deg, rgba(255, 255, 255, 0.5) 0%, rgba(208, 203, 196, 0.38) 38%, rgba(245, 243, 240, 0.65) 72%, rgba(196, 190, 182, 0.35) 100%);
+}
+
+/* ==========================================================================
+   COVER / SPLASH SCREEN (.eg-awal)
+   ========================================================================== */
+.eg-awal {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 440px;
+  height: 100dvh;
+  z-index: 90;
+  background-color: #121212;
+  text-align: center;
+  overflow: hidden;
+  transition: transform 0.85s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.75s ease;
+}
+
+.eg-contained .eg-awal {
+  position: sticky;
+  top: 0;
+  left: 0;
+  transform: none;
+  max-width: 100%;
+  height: 100%;
+  min-height: 580px;
+}
+
+.eg-awal.eg-closed {
+  transform: translate(-50%, -105%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.eg-contained .eg-awal.eg-closed {
+  display: none;
+}
+
+.eg-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.eg-overlay {
+  background: radial-gradient(rgba(0, 0, 0, 0.82), #000000);
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.eg-awal-inner {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 58px 20px 68px 20px;
+}
+
+/* ==========================================================================
+   HERO SLIDER & PULSING COUNTDOWN (.eg-box-1)
+   ========================================================================== */
+.eg-box-1 {
+  position: relative;
+  height: 660px;
+  background-color: #fdf9f6;
+  overflow: hidden;
+  text-align: center;
+}
+
+.eg-hero-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1800ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.eg-hero-slide.is-active {
+  opacity: 1;
+  animation: egShrink 7s ease-out forwards;
+}
+
+@keyframes egShrink {
+  0% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.eg-hero-bottom-grad {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 250px;
+  z-index: 4;
+  background: linear-gradient(to top, #1a1c1c 0%, rgba(26, 28, 28, 0.56) 72%, transparent 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 58px;
+}
+
+.eg-countdown-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.eg-countdown-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  animation: egPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes egPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+/* ==========================================================================
+   INFINITE HORIZONTAL MARQUEE (.eg-marquee)
+   ========================================================================== */
+.eg-marquee-outer {
+  margin: 16px auto 0 auto;
+  background: #e3e3e3;
+  width: 94%;
+  padding: 5px 0;
+}
+
+.eg-slider {
+  background: #ffffff;
+  box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.125);
+  height: 155px;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.eg-slider::before,
+.eg-slider::after {
+  background: linear-gradient(to right, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%);
+  content: "";
+  height: 155px;
+  position: absolute;
+  width: 56px;
+  z-index: 2;
+  top: 0;
+  pointer-events: none;
+}
+
+.eg-slider::before {
+  left: 0;
+}
+
+.eg-slider::after {
+  right: 0;
+  transform: rotateZ(180deg);
+}
+
+@keyframes egMarqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.eg-slide-track {
+  display: flex;
+  align-items: center;
+  height: 155px;
+  width: max-content;
+  animation: egMarqueeScroll 34s linear infinite;
+  filter: drop-shadow(5px 7px 8px rgba(51, 51, 51, 0.3));
+}
+
+.eg-slide-item {
+  height: 144px;
+  width: 235px;
+  margin-right: 10px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #f3efea;
+}
+
+.eg-slide-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ==========================================================================
+   COUPLE ARCH PORTRAITS & STACKED EVENT ARCH CARDS
+   ========================================================================== */
+.eg-arch-portrait {
+  height: 285px;
+  width: 100%;
+  border-radius: 200px 200px 0 0;
+  overflow: hidden;
+  background: #ebe6df;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+
+.eg-arch-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.eg-event-card {
+  background-color: #ffffff;
+  padding: 52px 16px 48px 16px;
+  text-align: center;
+}
+
+.eg-event-top-arch {
+  border-radius: 160px 160px 0 0;
+  padding-top: 80px;
+}
+
+.eg-event-bottom-arch {
+  border-radius: 0 0 160px 160px;
+  padding-bottom: 80px;
+}
+
+/* ==========================================================================
+   DIGITAL ENVELOPE BANK CARD (.eg-rek-card)
+   ========================================================================== */
+.eg-rek-card {
+  background: linear-gradient(135deg, #f5f6f8 0%, #e5e8ec 52%, #f9fafb 100%);
+  border-radius: 20px;
+  border: 2px solid #ffffff;
+  box-shadow: 3px 4px 12px rgba(0, 0, 0, 0.14);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.eg-rek-card::after {
+  content: "";
+  position: absolute;
+  right: -35px;
+  bottom: -35px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(146, 133, 115, 0.14) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   JUSTIFIED 2-2-3 GALLERY GRID
+   ========================================================================== */
+.eg-gallery-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px;
+}
+
+.eg-gal-item {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  background: #9e9386;
+  border: none;
+  padding: 0;
+}
+
+.eg-gal-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.eg-gal-item:hover img {
+  transform: scale(1.04);
+}
+
+/* ==========================================================================
+   FLOATING BOTTOM PILL NAVBAR (.eg-fix-menu)
+   ========================================================================== */
+.eg-fix-menu {
+  max-width: 400px;
+  width: 90%;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 12px;
+  z-index: 80;
+  height: 42px;
+  border-radius: 38px;
+  opacity: 0.95;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 8px;
+}
+
+.eg-contained .eg-fix-menu {
+  position: sticky;
+  left: auto;
+  transform: none;
+  margin: -54px auto 12px auto;
+}
+
+.eg-nav-btn {
+  height: 30px;
+  width: 32px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: #111111;
+  padding: 0;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.eg-nav-btn:hover {
+  transform: scale(1.08);
+}
+
+.eg-nav-btn.eg-active-blue {
+  background-color: #4970ea;
+  color: #ffffff;
+}
+
+.eg-scroll-bubble {
+  position: absolute;
+  bottom: 48px;
+  right: 34px;
+  background: #4669d6;
+  color: #ffffff;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.eg-scroll-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 8px;
+  height: 8px;
+  background: #4669d6;
+}

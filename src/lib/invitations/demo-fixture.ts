@@ -1,4 +1,8 @@
 import { EVERAFTER_MUSIC_LIBRARY } from "./templates-registry";
+import {
+  resolveTemplateDemoMedia,
+  type TemplateDemoMap,
+} from "./template-demo-types";
 import type {
   InvitationRenderData,
   PersonalizedGuestInfo,
@@ -7,10 +11,14 @@ import type {
 } from "./types";
 
 /**
- * Pure static, read-only showcase fixture for `/demo/[code]`.
- * Strictly isolated from Prisma and customer workspaces.
+ * Showcase fixture for `/demo/[code]` and gallery previews.
+ * All demo photos resolve exclusively from Super Admin (`TemplateDemoConfig`)
+ * with clean SVG placeholders when unconfigured — zero `/public/demo/*` assets used.
  */
-export function getDemoInvitationData(template: TemplateDefinition): {
+export function getDemoInvitationData(
+  template: TemplateDefinition,
+  demoMap?: TemplateDemoMap | null
+): {
   data: InvitationRenderData;
   studioConfig: StudioCustomization;
   personalizedGuest: PersonalizedGuestInfo;
@@ -21,6 +29,8 @@ export function getDemoInvitationData(template: TemplateDefinition): {
   const track =
     EVERAFTER_MUSIC_LIBRARY.find((t) => t.url === template.defaultMusicTrackId) ??
     EVERAFTER_MUSIC_LIBRARY[0]!;
+
+  const resolvedMedia = resolveTemplateDemoMedia(template, demoMap);
 
   const isIslamic =
     template.categoryId === "islamic-wedding" ||
@@ -38,60 +48,74 @@ export function getDemoInvitationData(template: TemplateDefinition): {
     template.categoryId === "destination-nature-luxury" ||
     template.categoryId === "adventure-nature";
 
-  const coverUrl =
-    template.heroPhotoUrl ||
-    (isTraditional ||
-    template.categoryId === "luxury-elegant" ||
-    template.categoryId === "ultra-luxury-royal"
-      ? "/demo/heritage-venue.svg"
-      : "/demo/garden-venue.jpg");
-
   const isMagazine = template.renderEngine === "majalah-sah";
-  const headline = isIslamic
-    ? "Walimatul 'Urs"
-    : isMagazine
-      ? "Pernikahan tahun ini"
+  const isEleganGrey = template.renderEngine === "elegan-grey";
+
+  const headline = isEleganGrey
+    ? "The Wedding Of"
+    : isIslamic
+      ? "Walimatul 'Urs"
+      : isMagazine
+        ? "Pernikahan tahun ini"
+        : isTraditional
+          ? "Pawiwahan Agung"
+          : template.categoryId === "adventure-nature"
+            ? "A Journey Begins"
+            : isEditorial
+              ? "A Celebration of Love"
+              : "The Wedding Of";
+
+  const greetingTitle = isEleganGrey
+    ? "OUR WEDDING"
+    : isIslamic
+      ? "Assalamu'alaikum Warahmatullahi Wabarakatuh"
+      : isMagazine
+        ? "Surat dari mempelai"
+        : isTraditional
+          ? "Rahayu Sagung Dumadi — Salam Sejahtera"
+          : template.categoryId === "adventure-nature" && template.destinationMeta
+            ? `${template.name} — ${template.destinationMeta.region}`
+            : "With Joyful Hearts, We Invite You";
+
+  const greetingBody = isEleganGrey
+    ? "Atas Rahmat Tuhan Yang Maha Esa, kami bermaksud mengundang Anda di acara Kami. Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga, apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu pada"
+    : isIslamic
+      ? "Maha Suci Allah yang telah menciptakan makhluk-Nya berpasang-pasangan. Dengan memohon rahmat dan ridho-Nya, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara akad & resepsi pernikahan putra-putri kami."
+      : template.destinationMeta?.narrativeQuote
+        ? `${template.destinationMeta.narrativeQuote} Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Sahabat terkasih untuk menjadi saksi hari bahagia pernikahan kami.`
+        : isNature
+          ? "Di bawah langit terbuka penuh ketenangan, kami mengundang sahabat dan keluarga terkasih untuk merayakan babak baru kehidupan bersama kami."
+          : "Dengan segala kerendahan hati dan ungkapan syukur kepada Tuhan Yang Maha Esa, kami mengundang Bapak/Ibu/Saudara/i untuk berkenan hadir dan memberikan doa restu pada hari bahagia pernikahan kami.";
+
+  const partner1FullName = isEleganGrey
+    ? "Tobias Justin"
     : isTraditional
-      ? "Pawiwahan Agung"
-      : template.categoryId === "adventure-nature"
-        ? "A Journey Begins"
-        : isEditorial
-          ? "A Celebration of Love"
-          : "The Wedding Of";
-
-  const greetingTitle = isIslamic
-    ? "Assalamu'alaikum Warahmatullahi Wabarakatuh"
-    : isMagazine
-      ? "Surat dari mempelai"
+      ? "Raden Bagus Aditya"
+      : "Rayhan Pratama";
+  const partner2FullName = isEleganGrey
+    ? "Sisca Chol"
     : isTraditional
-      ? "Rahayu Sagung Dumadi — Salam Sejahtera"
-      : template.categoryId === "adventure-nature" && template.destinationMeta
-        ? `${template.name} — ${template.destinationMeta.region}`
-        : "With Joyful Hearts, We Invite You";
+      ? "Sekar Ayu Kinanti"
+      : "Clarissa Adeline";
 
-  const greetingBody = isIslamic
-    ? "Maha Suci Allah yang telah menciptakan makhluk-Nya berpasang-pasangan. Dengan memohon rahmat dan ridho-Nya, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara akad & resepsi pernikahan putra-putri kami."
-    : template.destinationMeta?.narrativeQuote
-      ? `${template.destinationMeta.narrativeQuote} Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Sahabat terkasih untuk menjadi saksi hari bahagia pernikahan kami.`
-      : isNature
-        ? "Di bawah langit terbuka penuh ketenangan, kami mengundang sahabat dan keluarga terkasih untuk merayakan babak baru kehidupan bersama kami."
-        : "Dengan segala kerendahan hati dan ungkapan syukur kepada Tuhan Yang Maha Esa, kami mengundang Bapak/Ibu/Saudara/i untuk berkenan hadir dan memberikan doa restu pada hari bahagia pernikahan kami.";
+  const venueName = isEleganGrey
+    ? "Garuda Wisnu Kencana Cultural Park"
+    : template.destinationMeta?.venueSuggestion
+      ? template.destinationMeta.venueSuggestion
+      : isTraditional
+        ? "Pendopo Ageng Sasono Utomo, Yogyakarta"
+        : isNature
+          ? "The Glass Conservatory Resort, Ubud Bali"
+          : isIslamic
+            ? "Masjid Agung Al-Azhar & Ballroom Nusantara, Jakarta"
+            : "Plataran Dharmawangsa Glass House, Jakarta Selatan";
 
-  const partner1FullName = isTraditional ? "Raden Bagus Aditya" : "Rayhan Pratama";
-  const partner2FullName = isTraditional ? "Sekar Ayu Kinanti" : "Clarissa Adeline";
-
-  const venueName = template.destinationMeta?.venueSuggestion
-    ? template.destinationMeta.venueSuggestion
-    : isTraditional
-      ? "Pendopo Ageng Sasono Utomo, Yogyakarta"
-      : isNature
-        ? "The Glass Conservatory Resort, Ubud Bali"
-        : isIslamic
-          ? "Masjid Agung Al-Azhar & Ballroom Nusantara, Jakarta"
-          : "Plataran Dharmawangsa Glass House, Jakarta Selatan";
-
-  const loveStory =
-    template.categoryId === "adventure-nature"
+  const loveStory = isEleganGrey
+    ? [
+        "Pertemuan Di Kereta Api — Pertemuan tak terduga di sebuah kereta api membawa kami dalam sebuah cerita cinta perjalanan yang tak terlupakan. Berawal dari sapaan hangat yang berkembang menjadi percakapan penuh makna sepanjang perjalanan.",
+        "Lanjut Ke Pelaminan — Setelah itu, kami terus berhubungan dan memulai sebuah hubungan yang manis. Mengunjungi tempat-tempat indah dan menikmati setiap momen bersama hingga akhirnya memantapkan langkah menuju pelaminan.",
+      ].join("\n\n")
+    : template.categoryId === "adventure-nature"
       ? [
           `Awal Perjalanan (2021) — Berawal dari kecintaan yang sama terhadap ketenangan alam dan fotografi perjalanan, obrolan sederhana berubah menjadi janji untuk berjalan beriringan.`,
           `Menyusuri Jejak Alam (2023) — Dari fajar di punggungan gunung hingga senja di pesisir timur, kami belajar bahwa rumah sejati bukan sekadar tempat, melainkan seseorang yang menemani.`,
@@ -110,96 +134,61 @@ export function getDemoInvitationData(template: TemplateDefinition): {
     templateCode: template.code,
     headline,
     partner1FullName,
-    partner1Parents: "Putra Pertama dari Bpk. Hendra Kusuma & Ibu Ratna Dewi",
-    partner1PhotoUrl: "/demo/groom-portrait.jpg",
+    partner1Parents: isEleganGrey
+      ? "Putra dari Pasangan Ayah Justin & Ibu Justin — Beralamat di Jakarta"
+      : "Putra Pertama dari Bpk. Hendra Kusuma & Ibu Ratna Dewi",
+    partner1PhotoUrl: resolvedMedia.partner1PhotoUrl,
     partner2FullName,
-    partner2Parents: "Putri Kedua dari Bpk. Surya Dharma & Ibu Lestari Widya",
-    partner2PhotoUrl: "/demo/bride-portrait.jpg",
-    coverImageUrl: isMagazine ? "/demo/bride-portrait.jpg" : coverUrl,
-    akadTitle: isIslamic
-      ? "Akad Nikah"
-      : template.categoryId === "nature-destination"
-        ? "Pemberkatan & Vows"
-        : "Akad Nikah & Pemberkatan",
+    partner2Parents: isEleganGrey
+      ? "Putri dari Pasangan Ayah Sisca & Ibu Sisca — Beralamat di Jakarta"
+      : "Putri Kedua dari Bpk. Surya Dharma & Ibu Lestari Widya",
+    partner2PhotoUrl: resolvedMedia.partner2PhotoUrl,
+    coverImageUrl: isMagazine
+      ? resolvedMedia.partner2PhotoUrl
+      : resolvedMedia.coverImageUrl,
+    akadTitle: isEleganGrey
+      ? "Akad Pernikahan"
+      : isIslamic
+        ? "Akad Nikah"
+        : template.categoryId === "nature-destination"
+          ? "Pemberkatan & Vows"
+          : "Akad Nikah & Pemberkatan",
     akadDate: futureDate.toISOString(),
-    akadTime: "08:30 - 10:30 WIB",
+    akadTime: isEleganGrey ? "Pukul 08:00 WIB - 10:00 WIB" : "08:30 - 10:30 WIB",
     akadVenue: venueName,
-    akadAddress:
-      template.renderEngine === "wayang-kelir"
+    akadAddress: isEleganGrey
+      ? "Jalan Gunung Batur No. 78, Denpasar, Bali"
+      : template.renderEngine === "wayang-kelir"
         ? "Kota Yogyakarta, Daerah Istimewa Yogyakarta"
         : "Jl. Dharmawangsa Raya No. 24, Kebayoran Baru, Jakarta Selatan",
     receptionTitle: isTraditional ? "Resepsi & Kirab Adat" : "Resepsi Pernikahan",
     receptionDate: receptionDate.toISOString(),
-    receptionTime: "11:30 - 15:00 WIB",
-    receptionVenue: venueName,
-    receptionAddress: "Paviliun Taman Utama, Lantai 1 — Akses Valet Tersedia",
+    receptionTime: isEleganGrey ? "Pukul 11:00 WIB - Selesai" : "11:30 - 15:00 WIB",
+    receptionVenue: isEleganGrey ? "Kediaman Mempelai, Jakarta" : venueName,
+    receptionAddress: isEleganGrey
+      ? "Rumah Justin di Jakarta"
+      : "Paviliun Taman Utama, Lantai 1 — Akses Valet Tersedia",
     googleMapsUrl:
       template.renderEngine === "wayang-kelir"
         ? "https://maps.google.com/?q=Kota+Yogyakarta"
-        : "https://maps.google.com/?q=-6.2567,106.8019",
+        : isEleganGrey
+          ? "https://maps.google.com/?q=Garuda+Wisnu+Kencana+Cultural+Park"
+          : "https://maps.google.com/?q=-6.2567,106.8019",
     loveStory,
     musicUrl: track.url,
     musicTitle: track.title,
-    bankName: "Bank Mandiri (DEMO)",
-    bankAccountNo: "1234-5678-9012 (Contoh)",
-    bankAccountName: `${partner1FullName} & ${partner2FullName}`,
-    qrisImageUrl: "/demo/moments-rings.svg",
-    closingMessage:
-      "Kehadiran dan doa restu Bapak/Ibu/Saudara/i merupakan kado terindah bagi perjalanan hidup baru kami. Terima kasih telah menjadi bagian dari cerita bahagia ini.",
-    media: isMagazine
-      ? [
-          { id: "demo-1", url: "/demo/garden-venue.jpg", caption: "Paviliun menjelang resepsi" },
-          { id: "demo-2", url: "/demo/editorial/buket.jpg", caption: "Buket ranunculus dan melati" },
-          { id: "demo-3", url: "/demo/editorial/bros.jpg", caption: "Bros melati di beskap" },
-          { id: "demo-4", url: "/demo/editorial/meja.jpg", caption: "Meja panjang dan lilin" },
-          { id: "demo-5", url: "/demo/editorial/renda.jpg", caption: "Kebaya renda" },
-          { id: "demo-6", url: "/demo/bride-portrait.jpg", caption: "Clarissa" },
-          { id: "demo-7", url: "/demo/groom-portrait.jpg", caption: "Rayhan" },
-          { id: "demo-8", url: "/demo/editorial/keris.jpg", caption: "Keris dan bordir manset" },
-        ]
-      : [
-      ...(template.heroPhotoUrl
-        ? [
-            {
-              id: "demo-0",
-              url: template.heroPhotoUrl,
-              caption: template.destinationMeta
-                ? `${template.name} — ${template.destinationMeta.elevationOrFeature}`
-                : template.name,
-            },
-          ]
-        : []),
-      {
-        id: "demo-1",
-        url: "/demo/garden-venue.jpg",
-        caption: "Taman Paviliun Resepsi Saat Senja",
-      },
-      {
-        id: "demo-2",
-        url: "/demo/bride-portrait.jpg",
-        caption: "Potret Persiapan Mempelai Wanita",
-      },
-      {
-        id: "demo-3",
-        url: "/demo/groom-portrait.jpg",
-        caption: "Potret Persiapan Mempelai Pria",
-      },
-      {
-        id: "demo-4",
-        url: "/demo/couple-hero.svg",
-        caption: "Ilustrasi Siluet Hari Bahagia",
-      },
-      {
-        id: "demo-5",
-        url: "/demo/heritage-venue.svg",
-        caption: "Pendopo Agung & Dekorasi Pelaminan",
-      },
-      {
-        id: "demo-6",
-        url: "/demo/moments-rings.svg",
-        caption: "Cincin Janji Suci & Rangkaian Melati",
-      },
-    ],
+    bankName: isEleganGrey ? "BCA" : "Bank Mandiri (DEMO)",
+    bankAccountNo: isEleganGrey ? "12345678" : "1234-5678-9012 (Contoh)",
+    bankAccountName: isEleganGrey
+      ? "Sisca Chol"
+      : `${partner1FullName} & ${partner2FullName}`,
+    qrisImageUrl: resolvedMedia.qrisImageUrl,
+    story1PhotoUrl: resolvedMedia.story1PhotoUrl,
+    story2PhotoUrl: resolvedMedia.story2PhotoUrl,
+    closingMessage: isEleganGrey
+      ? "Besar harapan kami jika Bapak/Ibu/Sahabat/Sdr/i berkenan hadir pada acara ini. Atas perhatiannya Terima kasih."
+      : "Kehadiran dan doa restu Bapak/Ibu/Saudara/i merupakan kado terindah bagi perjalanan hidup baru kami. Terima kasih telah menjadi bagian dari cerita bahagia ini.",
+    media: resolvedMedia.gallery,
     settings: {
       primaryColor: template.palette.primary,
       backgroundColor: template.palette.background,
@@ -261,15 +250,15 @@ export function getDemoInvitationData(template: TemplateDefinition): {
     openingStyle: template.openingType,
     decorationStyle: "balanced",
     shadowIntensity: "balanced",
-    guestGreetingPrefix: "Kepada Yth. Bapak/Ibu/Saudara/i",
+    guestGreetingPrefix: isEleganGrey ? "Kepada" : "Kepada Yth. Bapak/Ibu/Saudara/i",
     greetingTitle,
     greetingBody,
-    liveStreamUrl: "https://youtube.com",
+    liveStreamUrl: "https://www.youtube.com/embed/qTDkGSIQ7_s",
     liveStreamTitle: "Siaran Langsung Prosesi Pernikahan (Demo)",
     liveStreamTime: "Mulai 08:30 WIB — Live HD",
     musicVolume: 0.65,
     musicMode: "library",
-    quranVerseId: isIslamic ? "ar-rum-21" : undefined,
+    quranVerseId: isIslamic || isEleganGrey ? "ar-rum-21" : undefined,
     musicAutoplayAfterOpen: true,
     musicStartSeconds: 0,
     musicLoop: true,
@@ -329,7 +318,7 @@ export function getDemoInvitationData(template: TemplateDefinition): {
   };
 
   const personalizedGuest: PersonalizedGuestInfo = {
-    name: "Bapak/Ibu Tamu Kehormatan",
+    name: isEleganGrey ? "Bapak Budi" : "Bapak/Ibu Tamu Kehormatan",
     token: "DEMO-GUEST-VIP",
   };
 

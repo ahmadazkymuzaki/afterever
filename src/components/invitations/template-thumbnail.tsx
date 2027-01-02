@@ -3,30 +3,94 @@
 import { Sparkles } from "lucide-react";
 import type { TemplateDefinition } from "@/lib/invitations/types";
 import { hexWithAlpha, resolveFontFamilyCss } from "@/lib/invitations/types";
+import {
+  resolveTemplateDemoMedia,
+  type TemplateDemoMap,
+} from "@/lib/invitations/template-demo-types";
 import { OPENING_LABELS } from "@/lib/invitations/templates-registry";
 import { CornerOrnament } from "./template-ornaments";
 import { Kayon } from "./wayang/wayang-art";
 
 interface TemplateThumbnailProps {
   template: TemplateDefinition;
+  demoMap?: TemplateDemoMap | null;
   className?: string;
 }
 
 /**
- * Authentic miniature visual design preview for each of the 120 templates.
- * Shows distinct layout architecture, real typography, category SVG ornaments,
- * destination photography, photo framing, and interactive/opening identity.
+ * Authentic miniature visual design preview for each template.
+ * Uses Super Admin-configured demo photos (`resolveTemplateDemoMedia`),
+ * avoiding any static `/public/demo/*` photo dependency.
  */
-export function TemplateThumbnail({ template, className = "" }: TemplateThumbnailProps) {
-  const { palette, typography, heroVariant, categoryId } = template;
+export function TemplateThumbnail({
+  template,
+  demoMap,
+  className = "",
+}: TemplateThumbnailProps) {
+  const { palette, typography, heroVariant } = template;
   const headingFont = resolveFontFamilyCss(typography.headingFont, "heading");
-  const photoUrl =
-    template.heroPhotoUrl ||
-    (categoryId === "traditional-indonesia" || categoryId === "indonesian-heritage-premium"
-      ? "/demo/heritage-venue.svg"
-      : categoryId === "luxury-elegant" || categoryId === "ultra-luxury-royal"
-        ? "/demo/garden-venue.jpg"
-        : "/demo/bride-portrait.jpg");
+  const resolvedMedia = resolveTemplateDemoMedia(template, demoMap);
+  const photoUrl = resolvedMedia.thumbnailUrl;
+  const brideUrl = resolvedMedia.partner2PhotoUrl;
+
+  if (template.renderEngine === "elegan-grey") {
+    return (
+      <div
+        className={`relative aspect-[4/3] w-full select-none overflow-hidden rounded-2xl border ${className}`}
+        style={{
+          backgroundColor: "#303333",
+          borderColor: "#928573",
+          color: "#FFFFFF",
+        }}
+      >
+        <div className="mx-auto flex h-full w-[72%] flex-col justify-between overflow-hidden bg-[#E1D6C7] relative shadow-xl">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photoUrl}
+            alt={template.name}
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.22) 48%, rgba(26,28,28,0.82) 100%)",
+            }}
+          />
+          <div className="relative z-10 pt-3 text-center">
+            <p className="text-[7px] uppercase tracking-[0.22em] text-white/90">
+              THE WEDDING OF
+            </p>
+            <p
+              className="mt-0.5 text-xl leading-tight text-white"
+              style={{ fontFamily: "var(--font-script), cursive" }}
+            >
+              Justin &amp; Sisca
+            </p>
+          </div>
+          <div className="relative z-10 pb-2.5 px-2.5 flex flex-col items-center gap-1.5">
+            <div className="flex gap-1">
+              {["18", "08", "30", "00"].map((d, idx) => (
+                <span
+                  key={idx}
+                  className="flex h-5 w-5 items-center justify-center rounded bg-[#928573] text-[8px] font-semibold text-white"
+                >
+                  {d}
+                </span>
+              ))}
+            </div>
+            <div className="h-3.5 w-[86%] rounded-full bg-[#928573]/95 flex items-center justify-around px-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-black/75" />
+              <span className="h-1.5 w-1.5 rounded-full bg-black/75" />
+              <span className="h-1.5 w-1.5 rounded-full bg-black/75" />
+              <span className="h-2 w-2 rounded-xs bg-[#4970ea]" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (template.renderEngine === "wayang-kelir") {
     return (
@@ -60,7 +124,7 @@ export function TemplateThumbnail({ template, className = "" }: TemplateThumbnai
           SAH
         </p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/demo/_v/bride-portrait-480.webp" alt="" loading="lazy" className="absolute bottom-0 right-[7%] h-[66%] w-[44%] object-cover object-[50%_18%]" />
+        <img src={brideUrl} alt="" loading="lazy" className="absolute bottom-0 right-[7%] h-[66%] w-[44%] object-cover object-[50%_18%]" />
         <p className="absolute bottom-[8%] left-[7%] text-[1.65rem] leading-[0.95]" style={{ fontFamily: headingFont }}>
           Rayhan
           <br />& Clarissa
@@ -135,13 +199,13 @@ export function TemplateThumbnail({ template, className = "" }: TemplateThumbnai
             className="ea-shadow-photo h-full max-h-[130px] overflow-hidden rounded-xl border"
             style={{ borderColor: hexWithAlpha(palette.primary, 0.35) }}
           >
-            <img src={template.heroPhotoUrl || "/demo/garden-venue.jpg"} alt={template.name} className="h-full w-full object-cover" />
+            <img src={photoUrl} alt={template.name} className="h-full w-full object-cover" />
           </div>
         </div>
       ) : heroVariant === "fullbleed-cinema" || heroVariant === "cinematic-landscape" ? (
         <div className="relative z-10 flex h-full flex-col justify-between p-3.5">
           <img
-            src={template.heroPhotoUrl || "/demo/garden-venue.jpg"}
+            src={photoUrl}
             alt={template.name}
             className="absolute inset-0 h-full w-full object-cover opacity-75"
           />
@@ -167,7 +231,7 @@ export function TemplateThumbnail({ template, className = "" }: TemplateThumbnai
             className="-rotate-6 rounded-md p-1.5 shadow-md w-20"
             style={{ backgroundColor: palette.surface, border: `1px solid ${palette.border}` }}
           >
-            <img src="/demo/bride-portrait.jpg" alt="" className="h-20 w-full object-cover rounded-sm" />
+            <img src={brideUrl} alt="" className="h-20 w-full object-cover rounded-sm" />
           </div>
           <div className="text-center max-w-[130px]">
             <p className="text-[8px] uppercase tracking-widest" style={{ color: palette.primary }}>
@@ -208,7 +272,7 @@ export function TemplateThumbnail({ template, className = "" }: TemplateThumbnai
             style={{ borderColor: palette.primary, backgroundColor: palette.surface }}
           >
             <div className="h-20 w-16 shrink-0 overflow-hidden border p-1" style={{ borderColor: hexWithAlpha(palette.primary, 0.45) }}>
-              <img src="/demo/garden-venue.jpg" alt={template.name} className="h-full w-full object-cover" />
+              <img src={photoUrl} alt={template.name} className="h-full w-full object-cover" />
             </div>
             <div className="text-left">
               <p className="text-[7px] uppercase tracking-[0.2em]" style={{ color: palette.primary }}>Gallery Edition</p>

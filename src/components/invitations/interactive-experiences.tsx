@@ -26,6 +26,7 @@ import type {
   StudioCustomization,
   TemplateDefinition,
 } from "@/lib/invitations/types";
+import { buildDemoPlaceholderSvg } from "@/lib/invitations/template-demo-types";
 import { hexWithAlpha, resolveFontFamilyCss } from "@/lib/invitations/types";
 
 interface InteractiveExperienceProps {
@@ -554,7 +555,16 @@ function CinematicReelExperience({ template, data, primary, surface, text, headi
         <div className="mt-5 grid gap-4 sm:grid-cols-[1.1fr_1fr] items-center">
           <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border" style={{ borderColor: hexWithAlpha(primary, 0.3) }}>
             <img
-              src={data.media[act]?.url || data.coverImageUrl || "/demo/garden-venue.jpg"}
+              src={
+                data.media[act]?.url ||
+                data.coverImageUrl ||
+                buildDemoPlaceholderSvg({
+                  title: template.name,
+                  bgHex: template.palette.background,
+                  accentHex: primary,
+                  textHex: text,
+                })
+              }
               alt={`Scene ${act + 1}`}
               className="h-full w-full object-cover"
             />
@@ -1423,9 +1433,17 @@ function MountainJourneyExperience({ template, primary, surface, text, headingFo
 }
 
 // 18. SUMMIT REVEAL (Singkap Panorama Puncak)
-function SummitRevealExperience({ template, primary, surface, text, headingFont }: SubProps) {
+function SummitRevealExperience({ template, data, primary, surface, text, headingFont }: SubProps) {
   const [mistCleared, setMistCleared] = useState(false);
-  const photo = template.heroPhotoUrl || "/demo/garden-venue.jpg";
+  const photo =
+    data.coverImageUrl ||
+    data.media[0]?.url ||
+    buildDemoPlaceholderSvg({
+      title: template.name,
+      bgHex: template.palette.background,
+      accentHex: primary,
+      textHex: text,
+    });
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-10">
@@ -1576,9 +1594,17 @@ function AdventureJournalExperience({ template, data, primary, surface, text, he
 }
 
 // 21. SUNRISE EXPERIENCE (Gradual Golden Dawn Slider)
-function SunriseExperience({ template, primary, surface, text, headingFont }: SubProps) {
+function SunriseExperience({ template, data, primary, surface, text, headingFont }: SubProps) {
   const [dawnLevel, setDawnLevel] = useState(65);
-  const photo = template.heroPhotoUrl || "/demo/garden-venue.jpg";
+  const photo =
+    data.coverImageUrl ||
+    data.media[0]?.url ||
+    buildDemoPlaceholderSvg({
+      title: template.name,
+      bgHex: template.palette.background,
+      accentHex: primary,
+      textHex: text,
+    });
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-10">
@@ -1639,7 +1665,15 @@ function SunriseExperience({ template, primary, surface, text, headingFont }: Su
 // 22. NATURE PARALLAX (Komposisi Berlapis Foto & Kartu Mengambang)
 function NatureParallaxExperience({ template, data, primary, surface, text, headingFont }: SubProps) {
   const [layerMode, setLayerMode] = useState<"horizon" | "portrait">("horizon");
-  const photo = template.heroPhotoUrl || "/demo/garden-venue.jpg";
+  const photo =
+    data.coverImageUrl ||
+    data.media[0]?.url ||
+    buildDemoPlaceholderSvg({
+      title: template.name,
+      bgHex: template.palette.background,
+      accentHex: primary,
+      textHex: text,
+    });
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-10">

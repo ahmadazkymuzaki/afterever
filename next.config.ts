@@ -10,8 +10,8 @@ const cspDirectives = [
   "font-src 'self' data:",
   "media-src 'self' blob: https:",
   "connect-src 'self' https:",
-  // Embedded venue maps in invitations (Pampas Blush). Only Google Maps may be framed.
-  "frame-src https://maps.google.com https://www.google.com",
+  // Embedded venue maps and wedding livestream videos in invitations.
+  "frame-src https://maps.google.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -63,6 +63,10 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/api/public-media/:path*",
+        headers: fileSandboxHeaders,
+      },
+      {
+        source: "/api/demo-media/:path*",
         headers: fileSandboxHeaders,
       },
     ];

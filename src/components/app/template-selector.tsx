@@ -11,6 +11,7 @@ import {
   TEMPLATE_CATEGORIES,
   resolveTemplateDefinition,
 } from "@/lib/invitations/templates-registry";
+import type { TemplateDemoMap } from "@/lib/invitations/template-demo-types";
 import type { TemplateCategoryId, TemplateDefinition } from "@/lib/invitations/types";
 
 export interface DbTemplateItem {
@@ -31,6 +32,7 @@ interface TemplateSelectorProps {
   canUsePremium: boolean;
   highlightedCode?: string | null;
   saving?: boolean;
+  demoMap?: TemplateDemoMap | null;
   onConfirmSelect: (dbTemplate: DbTemplateItem, applyTemplatePalette: boolean) => Promise<void> | void;
 }
 
@@ -40,6 +42,7 @@ export function TemplateSelector({
   canUsePremium,
   highlightedCode,
   saving = false,
+  demoMap,
   onConfirmSelect,
 }: TemplateSelectorProps) {
   const [search, setSearch] = useState("");
@@ -264,7 +267,7 @@ export function TemplateSelector({
               }`}
             >
               <div>
-                <TemplateThumbnail template={tpl} />
+                <TemplateThumbnail template={tpl} demoMap={demoMap} />
 
                 <div className="mt-3 flex items-start justify-between gap-2">
                   <div>

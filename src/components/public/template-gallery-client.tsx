@@ -18,6 +18,7 @@ import {
 import { InvitationRenderer } from "@/components/invitations/invitation-renderer";
 import { TemplateThumbnail } from "@/components/invitations/template-thumbnail";
 import { getDemoInvitationData } from "@/lib/invitations/demo-fixture";
+import type { TemplateDemoMap } from "@/lib/invitations/template-demo-types";
 import {
   INVITATION_TEMPLATES,
   OPENING_LABELS,
@@ -42,7 +43,11 @@ const STYLE_LABELS: { id: DesignStyleId; label: string }[] = [
   { id: "interactive", label: "Interactive" },
 ];
 
-export function TemplateGalleryClient() {
+export function TemplateGalleryClient({
+  demoMap,
+}: {
+  demoMap?: TemplateDemoMap | null;
+}) {
   const [search, setSearch] = useState("");
   const [collection, setCollection] = useState<
     "ALL" | "IMMERSIVE_3D" | "ADVENTURE" | "NEW" | "CORE" | "FAVORITES"
@@ -110,8 +115,8 @@ export function TemplateGalleryClient() {
 
   const previewBundle = useMemo(() => {
     if (!previewTpl) return null;
-    return getDemoInvitationData(previewTpl);
-  }, [previewTpl]);
+    return getDemoInvitationData(previewTpl, demoMap);
+  }, [previewTpl, demoMap]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
@@ -316,7 +321,7 @@ export function TemplateGalleryClient() {
               className="flex flex-col justify-between rounded-3xl border border-[#E8DFD3] bg-white p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-lg"
             >
               <div>
-                <TemplateThumbnail template={tpl} />
+                <TemplateThumbnail template={tpl} demoMap={demoMap} />
 
                 <div className="mt-4 flex items-start justify-between gap-2">
                   <div>

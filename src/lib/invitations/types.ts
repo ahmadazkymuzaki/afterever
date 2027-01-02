@@ -359,7 +359,7 @@ export interface TemplateDefinition {
    * Which renderer draws a 2D invitation. "classic" (default) is the shared section pipeline;
    * "editorial-folio" is the bespoke magazine-spread experience in components/invitations/editorial.
    */
-  renderEngine?: "classic" | "editorial-folio" | "pampas-blush" | "wayang-kelir" | "majalah-sah";
+  renderEngine?: "classic" | "editorial-folio" | "pampas-blush" | "wayang-kelir" | "majalah-sah" | "elegan-grey";
   worldId?: World3DThemeId;
   motionPreset?: MotionPresetId;
   sectionTransition?: SectionTransitionType;
@@ -420,7 +420,7 @@ export interface StudioBackdropPhoto {
  * so a backdrop can never point at a private file or an outside host.
  */
 export const BACKDROP_URL_PATTERN =
-  /^(?:\/api\/public-media\/[A-Za-z0-9_-]+|\/demo\/[A-Za-z0-9/_.-]+\.(?:jpe?g|png|webp))$/;
+  /^(?:\/api\/(?:public-media|demo-media)\/[A-Za-z0-9_-]+|\/demo\/[A-Za-z0-9/_.-]+\.(?:jpe?g|png|webp))$/;
 
 function parseBackdropPhoto(raw: unknown): StudioBackdropPhoto | undefined {
   if (!raw || typeof raw !== "object") return undefined;
@@ -871,6 +871,8 @@ export interface InvitationRenderData {
   bankAccountNo: string | null;
   bankAccountName: string | null;
   qrisImageUrl: string | null;
+  story1PhotoUrl?: string | null;
+  story2PhotoUrl?: string | null;
   closingMessage: string | null;
   media: Array<{
     id: string;

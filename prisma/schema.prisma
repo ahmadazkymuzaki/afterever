@@ -1566,3 +1566,38 @@ model WhatsAppOutboundQueue {
   @@index([createdAt])
   @@map("whatsapp_outbound_queue")
 }
+
+// ============================================================================
+// 18. SUPER ADMIN TEMPLATE DEMO MEDIA & CONFIGURATION
+// ============================================================================
+
+model PlatformDemoAsset {
+  id           String   @id @default(uuid())
+  uploadedById String?  @map("uploaded_by_id")
+  originalName String   @map("original_name")
+  storageKey   String   @unique @map("storage_key")
+  mimeType     String   @map("mime_type")
+  sizeBytes    Int      @map("size_bytes")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("platform_demo_assets")
+}
+
+model TemplateDemoConfig {
+  id               String   @id @default(uuid())
+  templateCode     String   @unique @map("template_code") // "__GLOBAL__" or template.code
+  coverImageUrl    String?  @map("cover_image_url")
+  thumbnailUrl     String?  @map("thumbnail_url")
+  partner1PhotoUrl String?  @map("partner_1_photo_url")
+  partner2PhotoUrl String?  @map("partner_2_photo_url")
+  story1PhotoUrl   String?  @map("story_1_photo_url")
+  story2PhotoUrl   String?  @map("story_2_photo_url")
+  qrisImageUrl     String?  @map("qris_image_url")
+  galleryJson      String?  @map("gallery_json")
+  updatedById      String?  @map("updated_by_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("template_demo_configs")
+}

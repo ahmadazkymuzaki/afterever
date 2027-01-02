@@ -71,7 +71,7 @@ async function runTests() {
 
   const adventureCat = TEMPLATE_CATEGORIES.find((c) => c.id === "adventure-nature");
   assert.ok(adventureCat, "Kategori adventure-nature harus terdaftar");
-  assert.equal(INVITATION_TEMPLATES.length, 123);
+  assert.equal(INVITATION_TEMPLATES.length, 124);
 
   const heroVariants = new Set<string>();
   const openings = new Set<string>();
@@ -106,8 +106,8 @@ async function runTests() {
     interactives.add(tpl.interactiveMode);
 
     const demo = getDemoInvitationData(tpl);
-    assert.equal(demo.data.coverImageUrl, tpl.heroPhotoUrl);
-    assert.ok(demo.data.media.some((m) => m.url === tpl.heroPhotoUrl));
+    assert.ok(demo.data.coverImageUrl && !demo.data.coverImageUrl.startsWith("/demo/"));
+    assert.ok(demo.data.media.length >= 4);
   }
 
   assert.ok(heroVariants.size >= 6, "Harus memakai minimal 6 variasi hero editorial berbeda.");
@@ -172,7 +172,7 @@ async function runTests() {
           const res = await fetch(`${BASE_URL}/demo/${tpl.code}`);
           assert.equal(res.status, 200, `/demo/${tpl.code} returned ${res.status}`);
           const html = await res.text();
-          assert.ok(html.includes(tpl.heroPhotoUrl!), `/demo/${tpl.code} HTML harus mereferensikan ${tpl.heroPhotoUrl}`);
+          assert.ok(html.includes(tpl.name), `/demo/${tpl.code} HTML harus memuat judul ${tpl.name}`);
         })
       );
     }

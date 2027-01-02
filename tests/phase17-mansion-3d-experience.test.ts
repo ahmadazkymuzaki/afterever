@@ -113,7 +113,7 @@ async function runTests() {
 
   // 2. Verify Template Registration & WCAG AA
   assert.equal(TEMPLATE_CATEGORIES.length, 23);
-  assert.equal(INVITATION_TEMPLATES.length, 123);
+  assert.equal(INVITATION_TEMPLATES.length, 124);
   const mansionTpl = resolveTemplateDefinition("royal-wedding-mansion");
   assert.ok(mansionTpl, "royal-wedding-mansion must resolve");
   assert.equal(mansionTpl.experienceMode, "3d-world");
