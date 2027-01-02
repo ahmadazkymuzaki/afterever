@@ -30,7 +30,7 @@ import type {
 } from "@/lib/invitations/types";
 import { isSafeExternalHttpUrl, resolveFontFamilyCss } from "@/lib/invitations/types";
 import { InvitationMusicPlayer } from "../invitation-music-player";
-import { FolioLightbox } from "../editorial/folio-lightbox";
+import { FolioLightbox } from "../shared/invitation-lightbox";
 import {
   copyText,
   useCountdown,

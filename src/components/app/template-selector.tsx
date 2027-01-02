@@ -46,12 +46,17 @@ export function TemplateSelector({
   onConfirmSelect,
 }: TemplateSelectorProps) {
   const [search, setSearch] = useState("");
-  const [collection, setCollection] = useState<
-    "ALL" | "IMMERSIVE_3D" | "ADVENTURE" | "NEW" | "CORE" | "FAVORITES"
-  >("ALL");
+  const [collection, setCollection] = useState<"ALL" | "FAVORITES">("ALL");
   const [category, setCategory] = useState<TemplateCategoryId | "ALL">("ALL");
   const [tier, setTier] = useState<"ALL" | "FREE" | "PREMIUM">("ALL");
   const [favorites, setFavorites] = useState<string[]>([]);
+
+  const totalCount = INVITATION_TEMPLATES.length;
+  const freeCount = useMemo(
+    () => INVITATION_TEMPLATES.filter((t) => !t.isPremium).length,
+    []
+  );
+  const premiumCount = totalCount - freeCount;
 
   useEffect(() => {
     try {
@@ -98,10 +103,6 @@ export function TemplateSelector({
   const filteredDefs = useMemo(() => {
     const q = search.trim().toLowerCase();
     return INVITATION_TEMPLATES.filter((t) => {
-      if (collection === "IMMERSIVE_3D" && t.experienceMode !== "3d-world") return false;
-      if (collection === "ADVENTURE" && t.collection !== "adventure") return false;
-      if (collection === "NEW" && !t.isNew) return false;
-      if (collection === "CORE" && t.isNew) return false;
       if (collection === "FAVORITES" && !favorites.includes(t.code)) return false;
       if (category !== "ALL" && t.categoryId !== category) return false;
       if (tier === "FREE" && t.isPremium) return false;
@@ -162,11 +163,7 @@ export function TemplateSelector({
         <div className="flex flex-wrap gap-1.5">
           {(
             [
-              { id: "ALL", label: "Semua 121" },
-              { id: "IMMERSIVE_3D", label: "3D World Mansion (1)" },
-              { id: "ADVENTURE", label: "Adventure & Nature (20)" },
-              { id: "NEW", label: "Koleksi Baru (71)" },
-              { id: "CORE", label: "50 Koleksi Awal" },
+              { id: "ALL", label: `Semua (${totalCount})` },
               { id: "FAVORITES", label: `Favorit (${favorites.length})` },
             ] as const
           ).map((col) => (
@@ -192,7 +189,7 @@ export function TemplateSelector({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari dari 121 template (nama, 3D mansion, alam, interaktif)..."
+              placeholder="Cari template undangan (nama, kategori, gaya)..."
               className="h-10 w-full rounded-xl border border-[#E8DFD3] bg-[#FAF8F5] pl-9 pr-3 text-sm outline-none focus:border-[#5C7C67]"
             />
           </div>
@@ -200,9 +197,9 @@ export function TemplateSelector({
           <div className="flex flex-wrap gap-1.5">
             {(
               [
-                { id: "ALL", label: "Semua (121)" },
-                { id: "FREE", label: "Gratis (24)" },
-                { id: "PREMIUM", label: "Premium (97)" },
+                { id: "ALL", label: `Semua (${totalCount})` },
+                { id: "FREE", label: `Gratis (${freeCount})` },
+                { id: "PREMIUM", label: `Premium (${premiumCount})` },
               ] as const
             ).map((opt) => (
               <button

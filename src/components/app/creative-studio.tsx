@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
-  Box,
   CheckCircle2,
   Eye,
   Monitor,
@@ -22,7 +21,6 @@ import {
   Undo2,
   X,
 } from "lucide-react";
-import { FileUploadField } from "@/components/ui/file-upload";
 import { StudioMotionPanel } from "@/components/app/studio-motion-panel";
 import { MusicSelector } from "@/components/app/music-selector";
 import { InvitationRenderer } from "@/components/invitations/invitation-renderer";
@@ -31,29 +29,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { ROYAL_WEDDING_MANSION_ROOMS } from "@/lib/invitations/experience-3d/RoomNavigation";
 import {
   CATEGORY_DEFAULT_MOTION_PRESET,
   MOTION_PRESETS,
 } from "@/lib/invitations/motion-engine";
-import { NATURE_EDITORIAL_PRESETS } from "@/lib/invitations/templates-adventure-20";
 import {
   OPENING_LABELS,
   STUDIO_COLOR_PRESETS,
   STUDIO_FONT_PAIRINGS,
 } from "@/lib/invitations/templates-registry";
 import {
-  ALL_MANSION_ROOMS,
-  DEFAULT_EXPERIENCE_3D_CONFIG,
   DEFAULT_SECTION_ORDER,
   getContrastRatio,
   suggestReadableTextColor,
-  type Experience3DStudioConfig,
   type GalleryAnimationType,
-  type GraphicsQualityPreset,
   type InvitationRenderData,
-  type MansionDecorPreset,
-  type MansionRoomId,
   type MotionPresetId,
   type OpeningAnimationType,
   type ScrollRevealType,
@@ -134,21 +124,17 @@ export function CreativeStudio({
   studioConfig,
   musicUrl,
   musicTitle,
-  identityFields,
-  onUpdateIdentityFields,
   saving,
   onUpdateState,
   onSave,
 }: CreativeStudioProps) {
-  const is3DTemplate = template.experienceMode === "3d-world";
   const [activePanel, setActivePanel] = useState<
-    "colors" | "fonts" | "opening" | "music" | "sections" | "world3d"
-  >(is3DTemplate ? "world3d" : "colors");
+    "colors" | "fonts" | "opening" | "music" | "sections"
+  >("colors");
   const [viewport, setViewport] = useState<"mobile" | "tablet" | "desktop">("mobile");
   const [fullPreviewOpen, setFullPreviewOpen] = useState(false);
   const [openingResetKey, setOpeningResetKey] = useState(0);
   const [motionReplayKey, setMotionReplayKey] = useState(0);
-  const [previewForce2d, setPreviewForce2d] = useState(false);
 
   // Undo / Redo stack
   const [undoStack, setUndoStack] = useState<StudioSnapshot[]>([]);
@@ -287,9 +273,8 @@ export function CreativeStudio({
       <div className="grid gap-5 lg:grid-cols-[420px_1fr] items-start">
         {/* LEFT PANEL: CUSTOMIZATION CONTROLS */}
         <div className="rounded-3xl border border-[#E8DFD3] bg-white p-4 shadow-xs space-y-4">
-          <div className={`grid gap-1 rounded-2xl bg-[#F3EFEA] p-1 ${is3DTemplate ? "grid-cols-6" : "grid-cols-5"}`}>
+          <div className="grid grid-cols-5 gap-1 rounded-2xl bg-[#F3EFEA] p-1">
             {[
-              ...(is3DTemplate ? [{ id: "world3d", label: "3D", icon: Box }] : []),
               { id: "colors", label: "Warna", icon: Palette },
               { id: "fonts", label: "Font", icon: Type },
               { id: "opening", label: "Motion", icon: Sparkles },
@@ -450,52 +435,6 @@ export function CreativeStudio({
                         />
                       </span>
                       <span className="truncate font-medium text-[#1F2421]">{preset.name}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <Label className="text-xs mb-2 block">Preset Luxury Editorial &amp; Nature</Label>
-                <div className="space-y-1.5">
-                  {NATURE_EDITORIAL_PRESETS.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() =>
-                        commitChange({
-                          settings: {
-                            ...settings,
-                            primaryColor: preset.primaryColor,
-                            backgroundColor: preset.backgroundColor,
-                            fontHeading: preset.fontHeading,
-                            fontBody: preset.fontBody,
-                          },
-                          studioConfig: {
-                            ...studioConfig,
-                            secondaryColor: preset.secondaryColor,
-                            textColor: preset.textColor,
-                            buttonColor: preset.buttonColor,
-                            shadowIntensity: preset.shadowIntensity,
-                            openingStyle: preset.openingStyle,
-                          },
-                        })
-                      }
-                      className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#E8DFD3] bg-[#FAF8F5] px-2.5 py-2 text-left text-[11px] hover:border-[#5C7C67] cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span
-                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-black/10"
-                          style={{ backgroundColor: preset.backgroundColor }}
-                        >
-                          <span className="h-3 w-3 rounded-full" style={{ backgroundColor: preset.primaryColor }} />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold text-[#1F2421]">{preset.name}</p>
-                          <p className="truncate text-[10px] text-[#647068]">{preset.subtitle}</p>
-                        </div>
-                      </div>
-                      <span className="shrink-0 text-[10px] font-semibold text-[#5C7C67]">Terapkan</span>
                     </button>
                   ))}
                 </div>
@@ -1021,278 +960,6 @@ export function CreativeStudio({
               </div>
             </div>
           )}
-
-          {/* PANEL 6: 3D MANSION STUDIO EDITOR */}
-          {activePanel === "world3d" && is3DTemplate && (() => {
-            const exp3d: Experience3DStudioConfig = {
-              ...DEFAULT_EXPERIENCE_3D_CONFIG,
-              ...(studioConfig.experience3d ?? {}),
-            };
-            const update3d = (partial: Partial<Experience3DStudioConfig>) =>
-              commitChange({
-                studioConfig: {
-                  ...studioConfig,
-                  experience3d: { ...exp3d, ...partial },
-                },
-              });
-
-            const toggleRoom = (roomId: MansionRoomId, checked: boolean) => {
-              if (roomId === "grand-entrance" || roomId === "grand-lobby") return;
-              const nextSet = new Set(exp3d.enabledRooms);
-              if (checked) nextSet.add(roomId);
-              else nextSet.delete(roomId);
-              const nextEnabled = exp3d.roomOrder.filter((r) => nextSet.has(r));
-              update3d({
-                enabledRooms: nextEnabled,
-                startRoom: nextSet.has(exp3d.startRoom) ? exp3d.startRoom : "grand-entrance",
-              });
-            };
-
-            const moveRoomOrder = (idx: number, dir: -1 | 1) => {
-              const target = idx + dir;
-              if (target < 0 || target >= exp3d.roomOrder.length) return;
-              const copy = [...exp3d.roomOrder];
-              const tmp = copy[idx]!;
-              copy[idx] = copy[target]!;
-              copy[target] = tmp;
-              update3d({
-                roomOrder: copy,
-                enabledRooms: copy.filter((r) => exp3d.enabledRooms.includes(r)),
-              });
-            };
-
-            return (
-              <div className="space-y-4 max-h-[580px] overflow-y-auto pr-1 text-xs">
-                {/* General */}
-                <div className="space-y-2.5 rounded-2xl border border-[#DFC99B] bg-[#FAF6EE]/70 p-3">
-                  <p className="font-semibold text-[#8E6A2C] uppercase tracking-wider text-[10px]">
-                    1. General &amp; Kualitas
-                  </p>
-                  <label className="flex items-center justify-between">
-                    <span className="font-medium text-[#1F2421]">Aktifkan Pengalaman 3D Mansion</span>
-                    <Switch
-                      checked={exp3d.enabled}
-                      onCheckedChange={(v) => update3d({ enabled: v })}
-                    />
-                  </label>
-                  <div className="space-y-1">
-                    <Label className="text-[11px]">Kualitas Grafis Default</Label>
-                    <select
-                      value={exp3d.defaultQuality}
-                      onChange={(e) =>
-                        update3d({ defaultQuality: e.target.value as GraphicsQualityPreset })
-                      }
-                      className="h-9 w-full rounded-xl border border-[#E8DFD3] bg-white px-2.5 text-xs"
-                    >
-                      <option value="auto">Auto (Adaptif Perangkat)</option>
-                      <option value="low">Low (Hemat Baterai / Entry-Level)</option>
-                      <option value="medium">Medium (Seimbang — Direkomendasikan)</option>
-                      <option value="high">High (Pencahayaan &amp; Bayangan Detail)</option>
-                    </select>
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-[11px]">Teks Opening Mansion</Label>
-                    <Input
-                      value={exp3d.openingHeadline}
-                      onChange={(e) => update3d({ openingHeadline: e.target.value })}
-                      placeholder="Welcome to Our Royal Wedding Mansion"
-                    />
-                  </div>
-                </div>
-
-                {/* Appearance */}
-                <div className="space-y-2.5 rounded-2xl border border-[#E8DFD3] bg-[#FAF8F5] p-3">
-                  <p className="font-semibold text-[#476251] uppercase tracking-wider text-[10px]">
-                    2. Appearance &amp; Dekorasi Mansion
-                  </p>
-                  <div className="space-y-1">
-                    <Label className="text-[11px]">Tema Dekorasi Arsitektur</Label>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {(
-                        [
-                          { id: "classic-ivory", label: "Classic Ivory" },
-                          { id: "champagne-royale", label: "Champagne" },
-                          { id: "blush-velvet", label: "Blush Velvet" },
-                        ] as const
-                      ).map((d) => (
-                        <button
-                          key={d.id}
-                          type="button"
-                          onClick={() => update3d({ decorPreset: d.id as MansionDecorPreset })}
-                          className={`rounded-xl py-2 px-1.5 text-[11px] font-semibold cursor-pointer ${exp3d.decorPreset === d.id
-                              ? "bg-[#9C752F] text-white"
-                              : "border border-[#E8DFD3] bg-white text-[#544A3D]"
-                            }`}
-                        >
-                          {d.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {identityFields && onUpdateIdentityFields && (
-                    <div className="space-y-2 pt-1 border-t border-[#EFEAE2]">
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <Label className="text-[11px]">Mempelai 1</Label>
-                          <Input
-                            value={identityFields.partner1FullName}
-                            onChange={(e) =>
-                              onUpdateIdentityFields({ partner1FullName: e.target.value })
-                            }
-                          />
-                        </div>
-                        <div>
-                          <Label className="text-[11px]">Mempelai 2</Label>
-                          <Input
-                            value={identityFields.partner2FullName}
-                            onChange={(e) =>
-                              onUpdateIdentityFields({ partner2FullName: e.target.value })
-                            }
-                          />
-                        </div>
-                      </div>
-                      <FileUploadField
-                        module="INVITATION"
-                        isPublic
-                        value={identityFields.coverImageUrl}
-                        onChange={(url) => onUpdateIdentityFields({ coverImageUrl: url })}
-                        label="Foto Cover & Potret Lobby"
-                      />
-                    </div>
-                  )}
-
-                  <div className="space-y-1">
-                    <Label className="text-[11px]">Alamat Pengiriman Hadiah (Gift Corner)</Label>
-                    <Textarea
-                      rows={2}
-                      value={exp3d.giftShippingAddress}
-                      onChange={(e) => update3d({ giftShippingAddress: e.target.value })}
-                      placeholder="Alamat penerima kado pernikahan (opsional)"
-                    />
-                  </div>
-                </div>
-
-                {/* Rooms */}
-                <div className="space-y-2 rounded-2xl border border-[#E8DFD3] bg-[#FAF8F5] p-3">
-                  <p className="font-semibold text-[#476251] uppercase tracking-wider text-[10px]">
-                    3. Ruangan &amp; Titik Mulai
-                  </p>
-                  <div className="space-y-1">
-                    <Label className="text-[11px]">Titik Awal Eksplorasi</Label>
-                    <select
-                      value={exp3d.startRoom}
-                      onChange={(e) => update3d({ startRoom: e.target.value as MansionRoomId })}
-                      className="h-9 w-full rounded-xl border border-[#E8DFD3] bg-white px-2.5 text-xs"
-                    >
-                      {exp3d.enabledRooms.map((r) => (
-                        <option key={r} value={r}>
-                          {ROYAL_WEDDING_MANSION_ROOMS[r].name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="space-y-1.5 pt-1">
-                    {(exp3d.roomOrder.length > 0 ? exp3d.roomOrder : ALL_MANSION_ROOMS).map(
-                      (roomId, idx) => {
-                        const isCore = roomId === "grand-entrance" || roomId === "grand-lobby";
-                        const enabled = exp3d.enabledRooms.includes(roomId);
-                        return (
-                          <div
-                            key={roomId}
-                            className="flex items-center justify-between gap-2 rounded-xl border border-[#EFEAE2] bg-white px-2.5 py-1.5"
-                          >
-                            <div className="flex items-center gap-2 min-w-0">
-                              <Switch
-                                checked={enabled}
-                                disabled={isCore}
-                                onCheckedChange={(v) => toggleRoom(roomId, v)}
-                              />
-                              <span className="truncate font-medium">
-                                {ROYAL_WEDDING_MANSION_ROOMS[roomId].name}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-0.5 shrink-0">
-                              <button
-                                type="button"
-                                disabled={idx === 0}
-                                onClick={() => moveRoomOrder(idx, -1)}
-                                className="rounded p-1 hover:bg-[#FAF6EE] disabled:opacity-30 cursor-pointer"
-                              >
-                                <ArrowUp className="h-3 w-3" />
-                              </button>
-                              <button
-                                type="button"
-                                disabled={idx === exp3d.roomOrder.length - 1}
-                                onClick={() => moveRoomOrder(idx, 1)}
-                                className="rounded p-1 hover:bg-[#FAF6EE] disabled:opacity-30 cursor-pointer"
-                              >
-                                <ArrowDown className="h-3 w-3" />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      }
-                    )}
-                  </div>
-                </div>
-
-                {/* Experience */}
-                <div className="space-y-2.5 rounded-2xl border border-[#E8DFD3] bg-[#FAF8F5] p-3">
-                  <p className="font-semibold text-[#476251] uppercase tracking-wider text-[10px]">
-                    4. Experience &amp; Kontrol Tamu
-                  </p>
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span>Kecepatan Jalan</span>
-                      <span>{exp3d.walkSpeedMultiplier.toFixed(1)}x</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0.6"
-                      max="1.6"
-                      step="0.1"
-                      value={exp3d.walkSpeedMultiplier}
-                      onChange={(e) =>
-                        update3d({ walkSpeedMultiplier: Number(e.target.value) })
-                      }
-                      className="w-full accent-[#9C752F]"
-                    />
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span>Sensitivitas Kamera</span>
-                      <span>{exp3d.lookSensitivity.toFixed(1)}x</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0.5"
-                      max="1.8"
-                      step="0.1"
-                      value={exp3d.lookSensitivity}
-                      onChange={(e) => update3d({ lookSensitivity: Number(e.target.value) })}
-                      className="w-full accent-[#9C752F]"
-                    />
-                  </div>
-                  <label className="flex items-center justify-between">
-                    <span>Tampilkan Petunjuk Kontrol</span>
-                    <Switch
-                      checked={exp3d.showControlHints}
-                      onCheckedChange={(v) => update3d({ showControlHints: v })}
-                    />
-                  </label>
-                  <label className="flex items-center justify-between">
-                    <span>Animasi Ambient &amp; Partikel Emas</span>
-                    <Switch
-                      checked={exp3d.enableAmbientAnimations}
-                      onCheckedChange={(v) => update3d({ enableAmbientAnimations: v })}
-                    />
-                  </label>
-                </div>
-              </div>
-            );
-          })()}
         </div>
 
         {/* RIGHT PANEL: REAL-TIME LIVE PREVIEW CANVAS */}
@@ -1323,17 +990,6 @@ export function CreativeStudio({
             </div>
 
             <div className="flex items-center gap-1.5">
-              {is3DTemplate && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className={previewForce2d ? "bg-white" : "bg-[#FAF3E4] border-[#C5A059] text-[#8E6A2C]"}
-                  onClick={() => setPreviewForce2d((v) => !v)}
-                >
-                  <Box className="h-3.5 w-3.5" />
-                  {previewForce2d ? "Uji Mode 3D" : "Uji Fallback 2D"}
-                </Button>
-              )}
               <Button
                 variant="outline"
                 size="sm"
@@ -1373,7 +1029,6 @@ export function CreativeStudio({
                 viewportHint={viewport}
                 openingResetKey={openingResetKey}
                 motionReplayKey={motionReplayKey}
-                force2dFallback={previewForce2d}
               />
             </div>
           </div>
@@ -1414,7 +1069,6 @@ export function CreativeStudio({
               viewportHint="desktop"
               openingResetKey={openingResetKey}
               motionReplayKey={motionReplayKey}
-              force2dFallback={previewForce2d}
             />
           </div>
         </div>

@@ -87,7 +87,7 @@ async function runTests() {
       );
     }
   }
-  console.log("PASS: Zero /public/demo/* static photo paths emitted across all 124 templates.");
+  console.log("PASS: Zero /public/demo/* static photo paths emitted across curated templates.");
 
   // 3. Verify responsive srcSet generation for /api/demo-media/<id>
   const srcSet = buildSrcSet("/api/demo-media/test_asset_123");
@@ -112,6 +112,7 @@ async function runTests() {
   const eleganGal1 = await createTestDemoAsset("elegan-gal-1.png");
 
   try {
+    await resetTemplateDemoConfig("elegan-grey");
     await upsertTemplateDemoConfig({
       templateCode: GLOBAL_DEMO_TEMPLATE_CODE,
       input: {
@@ -122,6 +123,14 @@ async function runTests() {
       },
     });
 
+    // Without per-template override, Elegan Grey inherits Global Default
+    const mapBeforeOverride = await getTemplateDemoMap(true);
+    const inheritedResolved = resolveTemplateDemoMedia(eleganTpl, mapBeforeOverride);
+    assert.equal(inheritedResolved.coverImageUrl, globalCover.url);
+    assert.equal(inheritedResolved.partner1PhotoUrl, globalGroom.url);
+    assert.equal(inheritedResolved.partner2PhotoUrl, globalBride.url);
+
+    // Apply per-template override for cover & gallery
     await upsertTemplateDemoConfig({
       templateCode: "elegan-grey",
       input: {
@@ -131,13 +140,6 @@ async function runTests() {
     });
 
     const map = await getTemplateDemoMap(true);
-
-    // Non-overridden template inherits Global Default
-    const midnightTpl = resolveTemplateDefinition("midnight-gold")!;
-    const midnightResolved = resolveTemplateDemoMedia(midnightTpl, map);
-    assert.equal(midnightResolved.coverImageUrl, globalCover.url);
-    assert.equal(midnightResolved.partner1PhotoUrl, globalGroom.url);
-    assert.equal(midnightResolved.partner2PhotoUrl, globalBride.url);
 
     // Elegan Grey uses its custom cover & gallery while inheriting Groom & Bride from Global Default
     const eleganBundle = getDemoInvitationData(eleganTpl, map);

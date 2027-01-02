@@ -77,14 +77,7 @@ import {
 } from "./motion-primitives";
 import { InvitationOpeningScreen } from "./opening-screens";
 import { AmbientParticles, CornerOrnament, SectionDivider } from "./template-ornaments";
-import { MansionExperienceBoundary } from "./mansion-3d/MansionExperienceBoundary";
-import { EditorialFolio } from "./editorial/editorial-folio";
-import { PampasBlush } from "./boho/pampas-blush";
-
-// Bespoke themes are split into their own chunks so other templates never download them.
-// They still render on the server, so the invitation text is in the first HTML.
-const WayangKelir = dynamic(() => import("./wayang/wayang-kelir").then((m) => m.WayangKelir));
-const MajalahSah = dynamic(() => import("./majalah/majalah-sah").then((m) => m.MajalahSah));
+// Bespoke themes are split into their own chunks so each template only loads its own engine.
 const EleganGrey = dynamic(() => import("./elegan-grey/elegan-grey").then((m) => m.EleganGrey));
 
 const DynamicInteractiveExperience = dynamic(
@@ -108,72 +101,10 @@ export interface InvitationRendererProps {
 
 /**
  * Entry point for every invitation surface (live page, demo, studio preview).
- * Templates that declare `renderEngine: "editorial-folio"` get the bespoke magazine-spread
- * experience; everything else uses the shared classic section pipeline below.
+ * Bespoke templates render through their dedicated engine (`elegan-grey`, etc.).
  */
 export function InvitationRenderer(props: InvitationRendererProps) {
-  if (props.template.renderEngine === "editorial-folio" && props.template.experienceMode !== "3d-world") {
-    return (
-      <EditorialFolio
-        template={props.template}
-        data={props.data}
-        studioConfig={props.studioConfig}
-        mode={props.mode}
-        personalizedGuest={props.personalizedGuest}
-        onlyRsvp={props.onlyRsvp}
-        contained={props.contained}
-        viewportHint={props.viewportHint}
-        openingResetKey={props.openingResetKey}
-        motionReplayKey={props.motionReplayKey}
-      />
-    );
-  }
-  if (props.template.renderEngine === "pampas-blush" && props.template.experienceMode !== "3d-world") {
-    return (
-      <PampasBlush
-        template={props.template}
-        data={props.data}
-        studioConfig={props.studioConfig}
-        mode={props.mode}
-        personalizedGuest={props.personalizedGuest}
-        onlyRsvp={props.onlyRsvp}
-        contained={props.contained}
-        openingResetKey={props.openingResetKey}
-        motionReplayKey={props.motionReplayKey}
-      />
-    );
-  }
-  if (props.template.renderEngine === "wayang-kelir" && props.template.experienceMode !== "3d-world") {
-    return (
-      <WayangKelir
-        template={props.template}
-        data={props.data}
-        studioConfig={props.studioConfig}
-        mode={props.mode}
-        personalizedGuest={props.personalizedGuest}
-        onlyRsvp={props.onlyRsvp}
-        contained={props.contained}
-        openingResetKey={props.openingResetKey}
-        motionReplayKey={props.motionReplayKey}
-      />
-    );
-  }
-  if (props.template.renderEngine === "majalah-sah" && props.template.experienceMode !== "3d-world") {
-    return (
-      <MajalahSah
-        template={props.template}
-        data={props.data}
-        studioConfig={props.studioConfig}
-        mode={props.mode}
-        personalizedGuest={props.personalizedGuest}
-        onlyRsvp={props.onlyRsvp}
-        contained={props.contained}
-        openingResetKey={props.openingResetKey}
-        motionReplayKey={props.motionReplayKey}
-      />
-    );
-  }
-  if (props.template.renderEngine === "elegan-grey" && props.template.experienceMode !== "3d-world") {
+  if (props.template.renderEngine === "elegan-grey" || props.template.code === "elegan-grey") {
     return (
       <EleganGrey
         template={props.template}
@@ -502,29 +433,6 @@ function ClassicInvitationRenderer({
 
   const isCompactMobile = viewportHint === "mobile" || viewportHint === "tablet";
 
-  const is3DExperienceActive =
-    !onlyRsvp &&
-    !manual2dFallback &&
-    template.experienceMode === "3d-world" &&
-    (studioConfig.experience3d?.enabled ?? true);
-
-  if (is3DExperienceActive) {
-    return (
-      <MansionExperienceBoundary
-        template={template}
-        data={data}
-        studioConfig={studioConfig}
-        personalizedGuest={personalizedGuest}
-        mode={mode === "studio-preview" ? "preview" : mode}
-        contained={contained}
-        onRequest2dFallback={() => {
-          setManual2dFallback(true);
-          setOpened(true);
-        }}
-      />
-    );
-  }
-
   return (
     <MotionScope
       value={{
@@ -551,22 +459,6 @@ function ClassicInvitationRenderer({
         fontFamily: bodyFont,
       }}
     >
-      {manual2dFallback &&
-        !force2dFallback &&
-        !onlyRsvp &&
-        template.experienceMode === "3d-world" &&
-        (studioConfig.experience3d?.enabled ?? true) && (
-          <div className="sticky top-2 z-30 flex justify-center px-3 pt-2 pointer-events-none">
-            <button
-              type="button"
-              onClick={() => setManual2dFallback(false)}
-              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/60 bg-[#FFFDF9]/95 px-4 py-1.5 text-xs font-semibold text-[#8E6A2C] shadow-md backdrop-blur-md hover:bg-[#FAF3E4] cursor-pointer"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Masuk Dunia 3D Mansion
-            </button>
-          </div>
-        )}
       <SmoothScroll enabled={!contained && !onlyRsvp && studioConfig.smoothScroll !== false} />
       {opened && !contained && studioConfig.cursorGlow !== false && (
         <CursorGlow color={primary} dark={isColorDark(bg)} className="z-[5]" />

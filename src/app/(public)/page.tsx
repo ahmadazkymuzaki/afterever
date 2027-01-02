@@ -37,8 +37,8 @@ import { DepthRise } from "@/components/public/landing-motion";
 
 const TEMPLATE_COUNT = INVITATION_TEMPLATES.length;
 const CATEGORY_COUNT = TEMPLATE_CATEGORIES.length;
-/** Largest showcase cards: templates that ship a real hero photograph. */
-const FEATURED_TEMPLATES = INVITATION_TEMPLATES.filter((t) => t.heroPhotoUrl).slice(0, 3);
+/** Largest showcase cards on the landing page. */
+const FEATURED_TEMPLATES = INVITATION_TEMPLATES.slice(0, 3);
 
 export const dynamic = "force-dynamic";
 
@@ -281,16 +281,16 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* Public Digital Invitation Showcase (Curated from 100 Templates across 20 Categories) */}
+      {/* Public Digital Invitation Showcase */}
       <section className="border-t border-[#E8DFD3] bg-[#F6F2EC] py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
-            <Badge variant="gold">{TEMPLATE_COUNT} Template Interaktif &bull; {CATEGORY_COUNT} Kategori &bull; Edisi Adventure &amp; Nature</Badge>
+            <Badge variant="gold">Koleksi Kurasi &bull; {TEMPLATE_COUNT} Template Bespoke &bull; {CATEGORY_COUNT} Kategori</Badge>
             <h2 className="mt-3 font-display text-3xl font-semibold text-[#1F2421] sm:text-4xl">
               Explore Our Wedding Invitation Designs
             </h2>
             <p className="mt-3 text-sm text-[#647068] sm:text-base">
-              Find the perfect design for your unforgettable day. Pilih dari {TEMPLATE_COUNT} template mewah, Adventure &amp; Nature Nusantara berfoto autentik, adat Indonesia, Islami, editorial, hingga pengalaman interaktif.
+              Desain undangan digital mobile-first yang dikurasi dengan detail tinggi—mulai dari tipografi serif klasik, marquee galeri, hingga navigasi auto-scroll dan amplop digital.
             </p>
           </div>
 
@@ -384,9 +384,9 @@ export default async function LandingPage() {
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Link href="/demo/interactive-village" className="w-full sm:w-auto">
+            <Link href="/demo/elegan-grey" className="w-full sm:w-auto">
               <Button variant="outline" size="lg" className="w-full sm:w-auto">
-                Try Live Demo Interaktif
+                Try Live Demo Elegan Grey
               </Button>
             </Link>
             <Link href="/register" className="w-full sm:w-auto">

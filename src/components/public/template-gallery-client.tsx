@@ -49,14 +49,18 @@ export function TemplateGalleryClient({
   demoMap?: TemplateDemoMap | null;
 }) {
   const [search, setSearch] = useState("");
-  const [collection, setCollection] = useState<
-    "ALL" | "IMMERSIVE_3D" | "ADVENTURE" | "NEW" | "CORE" | "FAVORITES"
-  >("ALL");
+  const [collection, setCollection] = useState<"ALL" | "FAVORITES">("ALL");
   const [category, setCategory] = useState<TemplateCategoryId | "ALL">("ALL");
   const [designStyle, setDesignStyle] = useState<DesignStyleId | "ALL">("ALL");
   const [tierFilter, setTierFilter] = useState<"ALL" | "FREE" | "PREMIUM">("ALL");
-  const [interactiveOnly, setInteractiveOnly] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
+
+  const totalCount = INVITATION_TEMPLATES.length;
+  const freeCount = useMemo(
+    () => INVITATION_TEMPLATES.filter((t) => !t.isPremium).length,
+    []
+  );
+  const premiumCount = totalCount - freeCount;
 
   useEffect(() => {
     try {
@@ -91,17 +95,12 @@ export function TemplateGalleryClient({
       TEMPLATE_CATEGORIES.map((c) => [c.id, c.designStyle])
     );
     return INVITATION_TEMPLATES.filter((t) => {
-      if (collection === "IMMERSIVE_3D" && t.experienceMode !== "3d-world") return false;
-      if (collection === "ADVENTURE" && t.collection !== "adventure") return false;
-      if (collection === "NEW" && !t.isNew) return false;
-      if (collection === "CORE" && t.isNew) return false;
       if (collection === "FAVORITES" && !favorites.includes(t.code)) return false;
       if (category !== "ALL" && t.categoryId !== category) return false;
       const effectiveStyle = t.designStyle ?? catStyleMap.get(t.categoryId);
       if (designStyle !== "ALL" && effectiveStyle !== designStyle) return false;
       if (tierFilter === "FREE" && t.isPremium) return false;
       if (tierFilter === "PREMIUM" && !t.isPremium) return false;
-      if (interactiveOnly && t.interactiveMode === "none") return false;
       if (!q) return true;
       return (
         t.name.toLowerCase().includes(q) ||
@@ -111,7 +110,7 @@ export function TemplateGalleryClient({
         OPENING_LABELS[t.openingType].label.toLowerCase().includes(q)
       );
     });
-  }, [search, collection, category, designStyle, tierFilter, interactiveOnly, favorites]);
+  }, [search, collection, category, designStyle, tierFilter, favorites]);
 
   const previewBundle = useMemo(() => {
     if (!previewTpl) return null;
@@ -124,14 +123,13 @@ export function TemplateGalleryClient({
       <div className="mx-auto max-w-3xl text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF1EC] px-3.5 py-1 text-xs font-semibold text-[#476251]">
           <Sparkles className="h-3.5 w-3.5" />
-          {INVITATION_TEMPLATES.length} Template Undangan Digital &bull; {TEMPLATE_CATEGORIES.length} Kategori &bull; Termasuk 3D Mansion &amp; Adventure
+          Koleksi Kurasi Eksklusif &bull; {totalCount} Template Bespoke
         </span>
         <h1 className="mt-4 font-display text-4xl font-semibold text-[#1F2421] sm:text-5xl">
-          Galeri {INVITATION_TEMPLATES.length} Template Undangan EverAfter
+          Galeri Template Undangan EverAfter
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-[#647068] sm:text-base">
-          Koleksi lengkap 100 desain klasik-luxury, 20 koleksi Adventure &amp; Nature Nusantara, serta
-          pengalaman terbaru <strong>Royal Wedding Mansion 3D First-Person Exploration</strong>.
+          Setiap desain dirancang secara khusus dengan komposisi visual autentik, tipografi presisi, dan pengalaman mobile-first yang elegan.
         </p>
       </div>
 
@@ -141,11 +139,7 @@ export function TemplateGalleryClient({
         <div className="mb-3 flex flex-wrap gap-1.5">
           {(
             [
-              { id: "ALL", label: `Semua ${INVITATION_TEMPLATES.length} Template` },
-              { id: "IMMERSIVE_3D", label: "3D World Mansion (1)" },
-              { id: "ADVENTURE", label: "Adventure & Nature (20)" },
-              { id: "NEW", label: "Koleksi Terbaru (71)" },
-              { id: "CORE", label: "50 Koleksi Awal" },
+              { id: "ALL", label: `Semua Template (${totalCount})` },
               { id: "FAVORITES", label: `Favorit (${favorites.length})` },
             ] as const
           ).map((col) => (
@@ -164,14 +158,14 @@ export function TemplateGalleryClient({
           ))}
         </div>
 
-        <div className="grid gap-3 md:grid-cols-[1.5fr_auto_auto]">
+        <div className="grid gap-3 md:grid-cols-[1.5fr_auto]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#647068]" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama template, gaya, adat, atau animasi (mis. Royal Palace, Lampung, Quran)..."
+              placeholder="Cari nama template atau gaya desain (mis. Elegan Grey)..."
               className="h-11 w-full rounded-2xl border border-[#E8DFD3] bg-[#FAF8F5] pl-10 pr-4 text-sm outline-none focus:border-[#5C7C67]"
             />
           </div>
@@ -179,9 +173,9 @@ export function TemplateGalleryClient({
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
-                { id: "ALL", label: "Semua (121)" },
-                { id: "FREE", label: "Gratis (24)" },
-                { id: "PREMIUM", label: "Premium (97)" },
+                { id: "ALL", label: `Semua (${totalCount})` },
+                { id: "FREE", label: `Gratis (${freeCount})` },
+                { id: "PREMIUM", label: `Premium (${premiumCount})` },
               ] as const
             ).map((f) => (
               <button
@@ -198,19 +192,6 @@ export function TemplateGalleryClient({
               </button>
             ))}
           </div>
-
-          <button
-            type="button"
-            onClick={() => setInteractiveOnly((v) => !v)}
-            className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl px-4 text-xs font-semibold transition-colors cursor-pointer ${
-              interactiveOnly
-                ? "bg-[#B08D57] text-white"
-                : "border border-[#E8DFD3] bg-[#FAF8F5] text-[#1F2421] hover:bg-[#EFEAE2]"
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            Pengalaman Interaktif
-          </button>
         </div>
 
         {/* Design Style Pills */}
@@ -254,7 +235,7 @@ export function TemplateGalleryClient({
                 : "bg-[#F3EFEA] text-[#4E5952] hover:bg-[#E8DFD3]"
             }`}
           >
-            Semua Kategori (121)
+            Semua Kategori ({totalCount})
           </button>
           {TEMPLATE_CATEGORIES.map((cat) => {
             const count = INVITATION_TEMPLATES.filter((t) => t.categoryId === cat.id).length;
@@ -277,14 +258,13 @@ export function TemplateGalleryClient({
 
         <div className="mt-4 flex items-center justify-between text-xs text-[#647068]">
           <span>
-            Menampilkan <strong>{filtered.length}</strong> dari 121 template undangan
+            Menampilkan <strong>{filtered.length}</strong> dari {totalCount} template undangan
           </span>
           {(search ||
             collection !== "ALL" ||
             category !== "ALL" ||
             designStyle !== "ALL" ||
-            tierFilter !== "ALL" ||
-            interactiveOnly) && (
+            tierFilter !== "ALL") && (
             <button
               type="button"
               onClick={() => {
@@ -293,7 +273,6 @@ export function TemplateGalleryClient({
                 setCategory("ALL");
                 setDesignStyle("ALL");
                 setTierFilter("ALL");
-                setInteractiveOnly(false);
               }}
               className="font-semibold text-[#5C7C67] hover:underline cursor-pointer"
             >

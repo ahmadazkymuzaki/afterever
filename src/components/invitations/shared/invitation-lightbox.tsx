@@ -3,16 +3,17 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
-import { FOLIO_EASE } from "./folio-primitives";
 
-interface LightboxItem {
+const LIGHTBOX_EASE = [0.22, 1, 0.36, 1] as const;
+
+export interface LightboxItem {
   id: string;
   url: string;
   caption: string | null;
 }
 
 /** Quiet, ink-black viewer. Swipe on touch, arrow keys on desktop, Esc to close. */
-export function FolioLightbox({
+export function InvitationLightbox({
   items,
   index,
   onChange,
@@ -66,7 +67,7 @@ export function FolioLightbox({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.5, ease: FOLIO_EASE }}
+          transition={{ duration: 0.5, ease: LIGHTBOX_EASE }}
         >
           <div className="flex items-center justify-between px-5 py-4 text-[11px] uppercase tracking-[0.24em]">
             <span className="tabular-nums opacity-70">
@@ -100,7 +101,7 @@ export function FolioLightbox({
                 initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.6, ease: FOLIO_EASE }}
+                transition={{ duration: 0.6, ease: LIGHTBOX_EASE }}
               />
             </AnimatePresence>
           </div>
@@ -119,7 +120,7 @@ export function FolioLightbox({
               <span className="w-11" />
             )}
             <p className="min-w-0 flex-1 truncate text-center text-lg italic font-light" style={{ fontFamily: headingFont }}>
-              {item.caption || " "}
+              {item.caption || "\u00A0"}
             </p>
             {count > 1 ? (
               <button
@@ -139,3 +140,5 @@ export function FolioLightbox({
     </AnimatePresence>
   );
 }
+
+export const FolioLightbox = InvitationLightbox;

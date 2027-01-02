@@ -15,13 +15,13 @@ import {
   TEMPLATE_CATEGORIES,
   isValidLibraryMusicUrl,
   resolveTemplateDefinition,
+  resolveTemplateOrDefault,
 } from "../src/lib/invitations/templates-registry";
 import {
   getContrastRatio,
   isSafeExternalHttpUrl,
   normalizeHex,
   parseStudioCustomization,
-  type OpeningAnimationType,
 } from "../src/lib/invitations/types";
 import { ensureSqlitePragmas, prisma } from "../src/lib/prisma";
 import { createWorkspaceWithDefaults } from "../src/lib/workspace-defaults";
@@ -30,32 +30,15 @@ async function runTests() {
   await ensureSqlitePragmas();
   console.log("Running Phase 12: Digital Wedding Invitation Platform tests...");
 
-  // 1. Validate 124 Templates across 23 exact categories (incl. Signature Editorial)
-  assert.equal(TEMPLATE_CATEGORIES.length, 23, "Harus tepat 23 kategori.");
-  assert.equal(INVITATION_TEMPLATES.length, 124, "Harus tepat 124 template.");
+  // 1. Validate curated template registry (sole bespoke foundation: elegan-grey)
+  assert.equal(TEMPLATE_CATEGORIES.length, 1, "Harus tepat 1 kategori kurasi (Signature Editorial).");
+  assert.equal(INVITATION_TEMPLATES.length, 1, "Harus tepat 1 template aktif (elegan-grey).");
+  assert.equal(INVITATION_TEMPLATES[0]?.code, "elegan-grey");
 
   const seenCodes = new Set<string>();
   const seenNames = new Set<string>();
-  const openingCoverage = new Set<OpeningAnimationType>();
   let freeCount = 0;
   let premiumCount = 0;
-
-  for (const cat of TEMPLATE_CATEGORIES) {
-    const inCat = INVITATION_TEMPLATES.filter((t) => t.categoryId === cat.id);
-    const expectedCount =
-      cat.id === "adventure-nature"
-        ? 20
-        : cat.id === "immersive-3d-world"
-          ? 1
-          : cat.id === "signature-editorial"
-            ? 3
-            : 5;
-    assert.equal(
-      inCat.length,
-      expectedCount,
-      `Kategori ${cat.label} harus memiliki tepat ${expectedCount} template (ditemukan ${inCat.length}).`
-    );
-  }
 
   for (const tpl of INVITATION_TEMPLATES) {
     assert.ok(!seenCodes.has(tpl.code), `Duplicate template code: ${tpl.code}`);
@@ -74,29 +57,22 @@ async function runTests() {
     );
 
     assert.ok(tpl.openingType in OPENING_LABELS, `Unknown opening on ${tpl.code}`);
-    openingCoverage.add(tpl.openingType);
 
     if (tpl.isPremium) premiumCount += 1;
     else freeCount += 1;
   }
 
-  assert.equal(freeCount, 25, "Harus ada 25 template Gratis.");
-  assert.equal(premiumCount, 99, "Harus ada 99 template Premium.");
-  assert.equal(
-    openingCoverage.size,
-    20,
-    "Semua 20 animasi opening harus digunakan oleh koleksi template."
-  );
+  assert.equal(freeCount, 1, "elegan-grey adalah template Gratis.");
+  assert.equal(premiumCount, 0, "Belum ada template Premium aktif.");
 
-  // 2. Alias & Unknown Code Resolution
-  assert.equal(
-    resolveTemplateDefinition("interactive-village")?.code,
-    "secret-garden"
-  );
-  assert.equal(resolveTemplateDefinition("classic-ivory")?.code, "champagne-pearl");
-  assert.equal(resolveTemplateDefinition("sage-botanical")?.code, "sage-garden");
-  assert.equal(resolveTemplateDefinition("modern-editorial")?.code, "ivory-editorial");
+  // 2. Legacy Alias & Unknown Code Resolution
+  assert.equal(resolveTemplateDefinition("elegan-grey")?.code, "elegan-grey");
+  assert.equal(resolveTemplateDefinition("interactive-village")?.code, "elegan-grey");
+  assert.equal(resolveTemplateDefinition("classic-ivory")?.code, "elegan-grey");
+  assert.equal(resolveTemplateDefinition("sage-botanical")?.code, "elegan-grey");
+  assert.equal(resolveTemplateDefinition("modern-editorial")?.code, "elegan-grey");
   assert.equal(resolveTemplateDefinition("unknown-fake-template"), null);
+  assert.equal(resolveTemplateOrDefault("unknown-fake-template").code, "elegan-grey");
 
   // 3. Music Library & Browser URL Safety
   assert.equal(EVERAFTER_MUSIC_LIBRARY.length, 10);
@@ -108,11 +84,12 @@ async function runTests() {
   assert.equal(isSafeExternalHttpUrl("javascript:alert(1)"), false);
   assert.equal(isSafeExternalHttpUrl("data:text/html,hi"), false);
 
-  // 4. Static Read-Only Demo Fixture Coverage (all 50 templates)
+  // 4. Static Read-Only Demo Fixture Coverage
   for (const tpl of INVITATION_TEMPLATES) {
     const demo = getDemoInvitationData(tpl);
     assert.equal(demo.data.slug, `demo-${tpl.code}`);
-    assert.ok(demo.data.partner1FullName.length > 0);
+    assert.equal(demo.data.partner1FullName, "Azky");
+    assert.equal(demo.data.partner2FullName, "Izza");
     assert.ok(demo.data.media.length >= 4);
     assert.ok(demo.data.wishes.length >= 3);
   }
@@ -134,13 +111,15 @@ async function runTests() {
   assert.equal(parsedCustom.openingStyle, "book-opening");
   assert.equal(parsedCustom.decorationStyle, "ornate");
 
-  // 6. DB Sync, Free vs Premium Entitlements, Non-Destructive Switch & STUDIO_CONFIG
+  // 6. DB Sync Migration, Free vs Premium Entitlements, Non-Destructive Switch & STUDIO_CONFIG
   await ensureAll50TemplatesInDb(prisma, true);
   const allDbTemplates = await prisma.invitationTemplate.findMany();
-  const dbCodeSet = new Set(allDbTemplates.map((t) => t.code));
-  for (const tpl of INVITATION_TEMPLATES) {
-    assert.ok(dbCodeSet.has(tpl.code), `Template ${tpl.code} tidak ada di DB.`);
-  }
+  assert.equal(
+    allDbTemplates.length,
+    INVITATION_TEMPLATES.length,
+    "DB invitation_templates harus hanya berisi template aktif yang telah dikurasi."
+  );
+  assert.equal(allDbTemplates[0]?.code, "elegan-grey");
 
   const testEmail = `phase12-${Date.now()}@everafter.test`;
   const passwordHash = await hashPassword("Phase12Secret123!");
@@ -154,6 +133,7 @@ async function runTests() {
   });
 
   let workspaceId = "";
+  let tempPremiumTplId = "";
   try {
     const { workspace } = await createWorkspaceWithDefaults(user.id, {
       partner1Name: "Bima Sakti",
@@ -163,21 +143,20 @@ async function runTests() {
       totalBudget: 100_000_000,
       currentSavings: 20_000_000,
       monthlySavingsTarget: 5_000_000,
-      selectedTemplateCode: "midnight-gold",
+      selectedTemplateCode: "elegan-grey",
     });
     workspaceId = workspace.id;
 
-    // Seed an uploaded gallery item and RSVP to verify non-destructive switch
     const invBefore = await prisma.invitation.findUniqueOrThrow({
       where: { workspaceId },
       include: { template: true },
     });
-    assert.equal(invBefore.template.code, "midnight-gold");
+    assert.equal(invBefore.template.code, "elegan-grey");
 
     await prisma.invitationMedia.create({
       data: {
         invitationId: invBefore.id,
-        url: "/demo/garden-venue.jpg",
+        url: "/api/demo-media/sample",
         mediaType: "GALLERY",
         caption: "Kenangan Taman",
       },
@@ -194,32 +173,24 @@ async function runTests() {
       },
     });
 
-    // FREE plan: allow switching to another FREE template (e.g., ivory-editorial)
-    const freeTpl = await prisma.invitationTemplate.findUniqueOrThrow({
-      where: { code: "ivory-editorial" },
-    });
-    await requireInvitationTemplateAllowed(workspaceId, freeTpl.id);
+    // FREE plan: allow FREE template (elegan-grey)
+    await requireInvitationTemplateAllowed(workspaceId, invBefore.template.id);
 
-    // Non-destructive switch
-    await prisma.invitation.update({
-      where: { id: invBefore.id },
-      data: { templateId: freeTpl.id },
+    // Create a temporary premium template row to verify entitlement guard & non-destructive switch
+    const premiumTpl = await prisma.invitationTemplate.create({
+      data: {
+        code: `temp-premium-${Date.now()}`,
+        name: "Temp Premium Test",
+        description: "Temporary premium template for entitlement verification",
+        previewColor: "#FAF8F5",
+        accentColor: "#928573",
+        fontHeading: "Playfair Display",
+        fontBody: "Playfair Display",
+        isPremium: true,
+      },
     });
+    tempPremiumTplId = premiumTpl.id;
 
-    const invAfterSwitch = await prisma.invitation.findUniqueOrThrow({
-      where: { id: invBefore.id },
-      include: { media: true, rsvpResponses: true, template: true },
-    });
-    assert.equal(invAfterSwitch.id, invBefore.id);
-    assert.equal(invAfterSwitch.template.code, "ivory-editorial");
-    assert.equal(invAfterSwitch.partner1FullName, "Bima Sakti");
-    assert.equal(invAfterSwitch.media.length, 1);
-    assert.equal(invAfterSwitch.rsvpResponses.length, 1);
-
-    // FREE plan: reject PREMIUM template (e.g., royal-burgundy)
-    const premiumTpl = await prisma.invitationTemplate.findUniqueOrThrow({
-      where: { code: "royal-burgundy" },
-    });
     let rejected = false;
     try {
       await requireInvitationTemplateAllowed(workspaceId, premiumTpl.id);
@@ -230,7 +201,7 @@ async function runTests() {
     }
     assert.ok(rejected, "Paket FREE harus menolak template Premium.");
 
-    // Upgrade workspace to PREMIUM_MONTHLY -> must now allow royal-burgundy
+    // Upgrade workspace to PREMIUM_MONTHLY -> must now allow premium template
     const premiumPlan = await prisma.subscriptionPlan.findUniqueOrThrow({
       where: { code: "PREMIUM_MONTHLY" },
     });
@@ -250,6 +221,24 @@ async function runTests() {
     });
 
     await requireInvitationTemplateAllowed(workspaceId, premiumTpl.id);
+
+    // Non-destructive switch to premiumTpl, then verify ensureAll50TemplatesInDb safely migrates back to elegan-grey!
+    await prisma.invitation.update({
+      where: { id: invBefore.id },
+      data: { templateId: premiumTpl.id },
+    });
+
+    await ensureAll50TemplatesInDb(prisma, true);
+    tempPremiumTplId = ""; // deleted cleanly by sync after re-pointing!
+
+    const invAfterSync = await prisma.invitation.findUniqueOrThrow({
+      where: { id: invBefore.id },
+      include: { media: true, rsvpResponses: true, template: true },
+    });
+    assert.equal(invAfterSync.template.code, "elegan-grey");
+    assert.equal(invAfterSync.partner1FullName, "Bima Sakti");
+    assert.equal(invAfterSync.media.length, 1);
+    assert.equal(invAfterSync.rsvpResponses.length, 1);
 
     // Persist STUDIO_CONFIG section
     await prisma.invitationSection.upsert({
@@ -288,6 +277,9 @@ async function runTests() {
   } finally {
     if (workspaceId) {
       await prisma.weddingWorkspace.delete({ where: { id: workspaceId } }).catch(() => {});
+    }
+    if (tempPremiumTplId) {
+      await prisma.invitationTemplate.delete({ where: { id: tempPremiumTplId } }).catch(() => {});
     }
     await prisma.user.delete({ where: { id: user.id } }).catch(() => {});
   }

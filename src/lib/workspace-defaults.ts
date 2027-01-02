@@ -427,7 +427,7 @@ async function ensureInvitationTemplates(
   }
 
   const defaultFree = await tx.invitationTemplate.findUnique({
-    where: { code: "sage-garden" },
+    where: { code: "elegan-grey" },
   });
   if (defaultFree) return defaultFree;
 
@@ -441,14 +441,14 @@ async function ensureInvitationTemplates(
 
   return tx.invitationTemplate.create({
     data: {
-      code: "sage-garden",
-      name: "Sage Garden",
+      code: "elegan-grey",
+      name: "Elegan Grey",
       description:
-        "Taman eucalyptus khas EverAfter dengan kaca botani interaktif tempat tamu mengetuk bunga untuk membaca kisah cinta.",
-      previewColor: "#F4F7F3",
-      accentColor: "#486853",
-      fontHeading: "Cormorant Garamond",
-      fontBody: "Plus Jakarta Sans",
+        "Undangan mobile-first bernuansa taupe & marmer klasik dengan sampul sapaan personal, marquee foto prewedding, dan auto-scroll.",
+      previewColor: "#E1D6C7",
+      accentColor: "#928573",
+      fontHeading: "Playfair Display",
+      fontBody: "Playfair Display",
       isPremium: false,
     },
   });

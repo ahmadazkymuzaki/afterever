@@ -14,52 +14,7 @@ import { ensureDefaultPlansAndSettings } from "../src/lib/saas-defaults";
 import { ensureAll50TemplatesInDb } from "../src/lib/invitations/sync-templates";
 
 async function seedTemplates() {
-  // Keep legacy codes for backwards compatibility on existing workspaces
-  const legacyTemplates = [
-    {
-      code: "classic-ivory",
-      name: "Classic Ivory",
-      description:
-        "Tampilan klasik bernuansa gading hangat dengan bingkai minimalis dan tipografi abadi.",
-      previewColor: "#FAF8F5",
-      accentColor: "#8C7A6B",
-      fontHeading: "Cormorant Garamond",
-      fontBody: "Plus Jakarta Sans",
-      isPremium: false,
-    },
-    {
-      code: "sage-botanical",
-      name: "Sage Botanical",
-      description:
-        "Desain elegan minimalis dengan aksen hijau sage dan kesan natural yang menenangkan.",
-      previewColor: "#F5F7F4",
-      accentColor: "#5C7C67",
-      fontHeading: "Cormorant Garamond",
-      fontBody: "Plus Jakarta Sans",
-      isPremium: false,
-    },
-    {
-      code: "modern-editorial",
-      name: "Modern Editorial",
-      description:
-        "Layout kontemporer ala majalah pernikahan dengan kontras bersih dan fokus foto prewedding.",
-      previewColor: "#FFFFFF",
-      accentColor: "#1F2421",
-      fontHeading: "Cormorant Garamond",
-      fontBody: "Plus Jakarta Sans",
-      isPremium: true,
-    },
-  ];
-
-  for (const tpl of legacyTemplates) {
-    await prisma.invitationTemplate.upsert({
-      where: { code: tpl.code },
-      update: tpl,
-      create: tpl,
-    });
-  }
-
-  // Seed & sync all 50 templates across 10 categories
+  // Sync curated templates & migrate any obsolete template references cleanly
   await ensureAll50TemplatesInDb(prisma, true);
 }
 
@@ -112,7 +67,7 @@ async function seedDemoCouple() {
   const totalBudget = 180_000_000;
 
   const sageTemplate = await prisma.invitationTemplate.findUniqueOrThrow({
-    where: { code: "sage-botanical" },
+    where: { code: "elegan-grey" },
   });
 
   const workspace = await prisma.weddingWorkspace.create({

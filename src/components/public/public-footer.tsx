@@ -30,7 +30,7 @@ export function PublicFooter() {
             <ul className="mt-3 space-y-2 text-sm text-[#647068]">
               <li>
                 <Link href="/templates" className="hover:text-[#1F2421]">
-                  Galeri {INVITATION_TEMPLATES.length} Template Undangan
+                  Galeri Template Undangan ({INVITATION_TEMPLATES.length})
                 </Link>
               </li>
               <li>
@@ -49,7 +49,7 @@ export function PublicFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/demo/midnight-gold" className="hover:text-[#1F2421]">
+                <Link href="/demo/elegan-grey" className="hover:text-[#1F2421]">
                   Live Demo Undangan Digital
                 </Link>
               </li>
