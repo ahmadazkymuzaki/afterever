@@ -12,7 +12,7 @@ import { AdminSettingsClient } from "@/components/admin/admin-settings-client";
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
-  const { session, admin } = await requireSuperAdminPage();
+  const { session, admin, user } = await requireSuperAdminPage();
   const canManageSecrets = admin.mfaEnabled && session.mfaVerified;
 
   const [view, tripayCfg, waCfg, emailCfg, fileAgg, recentLogs, gatewaySummary] =
@@ -40,6 +40,11 @@ export default async function AdminSettingsPage() {
       />
       <Suspense fallback={<div className="py-12 text-sm text-[#647068]">Memuat konsol pengaturan...</div>}>
         <AdminSettingsClient
+          initialAdminAccount={{
+            id: user.id,
+            name: user.name,
+            email: user.email,
+          }}
           initialSettings={view.settings}
           initialBootstrapEnv={view.bootstrapEnvStatus}
           initialEncryptionStatus={view.encryptionStatus}

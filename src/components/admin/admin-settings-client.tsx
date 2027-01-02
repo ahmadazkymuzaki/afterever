@@ -32,6 +32,10 @@ import {
 } from "@/lib/settings/registry";
 import type { TripayChannel } from "@/lib/payments/types";
 import type { GatewayStatusSummary } from "@/lib/whatsapp/gateway-client";
+import {
+  AdminAccountPanel,
+  type AdminAccountInfo,
+} from "./settings/admin-account-panel";
 import { DeliveryLogsTable } from "./settings/delivery-logs-table";
 import { SettingField } from "./settings/setting-field";
 import { WhatsAppGatewayPanel } from "./settings/whatsapp-gateway-panel";
@@ -69,6 +73,7 @@ function formatBytes(bytes: number): string {
 }
 
 export function AdminSettingsClient({
+  initialAdminAccount,
   initialSettings,
   initialBootstrapEnv,
   initialEncryptionStatus,
@@ -78,6 +83,7 @@ export function AdminSettingsClient({
   initialDeliveryLogs,
   initialGatewaySummary,
 }: {
+  initialAdminAccount?: AdminAccountInfo;
   initialSettings: ClientSettingItem[];
   initialBootstrapEnv: ClientBootstrapEnvItem[];
   initialEncryptionStatus: ClientEncryptionStatus;
@@ -935,9 +941,13 @@ export function AdminSettingsClient({
         </div>
       )}
 
-      {/* SECURITY Extra Panels: MFA TOTP + Encryption Key + Bootstrap ENV */}
+      {/* SECURITY Extra Panels: Super Admin Account + MFA TOTP + Encryption Key + Bootstrap ENV */}
       {activeTab === "SECURITY" && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="space-y-6">
+          {initialAdminAccount && (
+            <AdminAccountPanel initialAccount={initialAdminAccount} />
+          )}
+          <div className="grid gap-6 lg:grid-cols-2">
           <Card className="p-6 space-y-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -1094,6 +1104,7 @@ export function AdminSettingsClient({
               ))}
             </div>
           </Card>
+          </div>
         </div>
       )}
 

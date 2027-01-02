@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { formatDateID } from "@/lib/utils";
 
@@ -27,9 +30,12 @@ export function AdminWorkspacesClient({
 }: {
   initialWorkspaces: AdminWorkspaceRow[];
 }) {
+  const router = useRouter();
   const [rows, setRows] = useState(initialWorkspaces);
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminWorkspaceRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const filtered = rows.filter((w) => {
     const q = query.trim().toLowerCase();
@@ -61,6 +67,29 @@ export function AdminWorkspacesClient({
       toast.error(err instanceof Error ? err.message : "Gagal memperbarui workspace.");
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/workspaces/${deleteTarget.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menghapus workspace.");
+
+      setRows((prev) => prev.filter((r) => r.id !== deleteTarget.id));
+      toast.success(
+        `Workspace "${deleteTarget.name}" beserta ${data.deletedFilesCount} file berhasil dihapus permanen.`
+      );
+      setDeleteTarget(null);
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal menghapus workspace.");
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -118,20 +147,60 @@ export function AdminWorkspacesClient({
                   {formatDateID(w.createdAt)}
                 </td>
                 <td className="py-3">
-                  <Button
-                    variant={w.status === "ACTIVE" ? "outline" : "default"}
-                    size="sm"
-                    isLoading={busyId === w.id}
-                    onClick={() => toggleStatus(w)}
-                  >
-                    {w.status === "ACTIVE" ? "Tangguhkan" : "Aktifkan"}
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      variant={w.status === "ACTIVE" ? "outline" : "default"}
+                      size="sm"
+                      isLoading={busyId === w.id}
+                      onClick={() => toggleStatus(w)}
+                    >
+                      {w.status === "ACTIVE" ? "Tangguhkan" : "Aktifkan"}
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      disabled={busyId === w.id}
+                      onClick={() => setDeleteTarget(w)}
+                      title={`Hapus permanen workspace ${w.name}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Hapus
+                    </Button>
+                  </div>
                 </td>
               </tr>
             ))}
+
+            {filtered.length === 0 && (
+              <tr>
+                <td colSpan={7} className="py-8 text-center text-xs text-[#647068]">
+                  Tidak ada workspace yang cocok dengan pencarian.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </Card>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open && !deleting) setDeleteTarget(null);
+        }}
+        title={
+          deleteTarget
+            ? `Hapus workspace "${deleteTarget.name}"?`
+            : "Hapus workspace?"
+        }
+        description={
+          deleteTarget
+            ? `Workspace /${deleteTarget.slug} beserta seluruh data pernikahan, undangan digital, ${deleteTarget.guestCount} data tamu, dan ${deleteTarget.fileCount} file unggahan akan dihapus permanen. Akun login pengguna tidak ikut terhapus.`
+            : ""
+        }
+        confirmLabel="Ya, Hapus Workspace"
+        isLoading={deleting}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

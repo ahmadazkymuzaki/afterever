@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { formatDateID } from "@/lib/utils";
 
@@ -28,6 +29,8 @@ export function AdminUsersClient({ initialUsers }: { initialUsers: AdminUserRow[
   const [users, setUsers] = useState(initialUsers);
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminUserRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const filtered = users.filter((u) => {
     const q = query.trim().toLowerCase();
@@ -69,6 +72,31 @@ export function AdminUsersClient({ initialUsers }: { initialUsers: AdminUserRow[
       toast.error(err instanceof Error ? err.message : "Gagal memperbarui akun.");
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/users/${deleteTarget.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menghapus pengguna.");
+
+      setUsers((prev) => prev.filter((u) => u.id !== deleteTarget.id));
+      toast.success(
+        data.deletedWorkspacesCount > 0
+          ? `Akun ${deleteTarget.email} beserta workspace & ${data.deletedFilesCount} file berhasil dihapus permanen.`
+          : `Akun ${deleteTarget.email} berhasil dihapus permanen.`
+      );
+      setDeleteTarget(null);
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal menghapus pengguna.");
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -135,21 +163,62 @@ export function AdminUsersClient({ initialUsers }: { initialUsers: AdminUserRow[
                 </td>
                 <td className="py-3">
                   {!u.isSuperAdmin && (
-                    <Button
-                      variant={u.status === "ACTIVE" ? "outline" : "default"}
-                      size="sm"
-                      isLoading={busyId === u.id}
-                      onClick={() => toggleStatus(u)}
-                    >
-                      {u.status === "ACTIVE" ? "Tangguhkan" : "Aktifkan"}
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        variant={u.status === "ACTIVE" ? "outline" : "default"}
+                        size="sm"
+                        isLoading={busyId === u.id}
+                        onClick={() => toggleStatus(u)}
+                      >
+                        {u.status === "ACTIVE" ? "Tangguhkan" : "Aktifkan"}
+                      </Button>
+
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        disabled={busyId === u.id}
+                        onClick={() => setDeleteTarget(u)}
+                        title={`Hapus permanen akun ${u.email}`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Hapus
+                      </Button>
+                    </div>
                   )}
                 </td>
               </tr>
             ))}
+
+            {filtered.length === 0 && (
+              <tr>
+                <td colSpan={6} className="py-8 text-center text-xs text-[#647068]">
+                  Tidak ada pengguna yang cocok dengan pencarian.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </Card>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open && !deleting) setDeleteTarget(null);
+        }}
+        title={deleteTarget ? `Hapus pengguna "${deleteTarget.name}"?` : "Hapus pengguna?"}
+        description={
+          deleteTarget
+            ? `Akun ${deleteTarget.email} akan dihapus secara permanen dan tidak dapat dikembalikan.${
+                deleteTarget.workspaceName
+                  ? ` Jika pengguna ini adalah satu-satunya anggota pada workspace "${deleteTarget.workspaceName}", seluruh data pernikahan, undangan digital, dan file unggahannya juga akan ikut dihapus permanen.`
+                  : ""
+              }`
+            : ""
+        }
+        confirmLabel="Ya, Hapus Permanen"
+        isLoading={deleting}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }
