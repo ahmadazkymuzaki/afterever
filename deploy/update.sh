@@ -53,7 +53,7 @@ git config core.fileMode false >> "$LOG_FILE" 2>&1 || true
 run_step "Menarik kode terbaru (git pull)" git -c core.fileMode=false pull --ff-only origin "$BRANCH"
 run_step "Memasang dependensi (npm install)" npm install --include=dev --no-audit --no-fund --cache "$NPM_CONFIG_CACHE"
 run_step "Generate Prisma Client" npx prisma generate
-run_step "Menjalankan migrasi database" npx prisma migrate deploy
+run_step "Menjalankan migrasi database" bash -c 'npx prisma migrate deploy || npx tsx scripts/apply-pending-migrations.ts'
 run_step "Membangun aplikasi (next build)" npm run build
 
 if command -v pm2 >/dev/null 2>&1; then
