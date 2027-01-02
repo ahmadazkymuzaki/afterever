@@ -30,7 +30,7 @@ export class SystemUpdateError extends Error {
 }
 
 async function git(args: string[], timeoutMs = 20_000): Promise<string> {
-  const { stdout } = await execFileAsync("git", args, {
+  const { stdout } = await execFileAsync("git", ["-c", "core.fileMode=false", ...args], {
     cwd: APP_DIR,
     timeout: timeoutMs,
     windowsHide: true,
